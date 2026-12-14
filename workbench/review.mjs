@@ -1,6 +1,7 @@
 import { getDocument, GlobalWorkerOptions } from "./vendor/pdf.min.mjs";
 
-GlobalWorkerOptions.workerSrc = "/vendor/pdf.worker.min.mjs";
+const vendorUrl = path => new URL(path, import.meta.url).href;
+GlobalWorkerOptions.workerSrc = vendorUrl("./vendor/pdf.worker.min.mjs");
 export const workItemTypes = ["Heading", "Information", "Stakeholder Description", "Review needed"];
 
 const knownReference = /\b(?:INFO|PROJECT|FUNCTION-REQUIREMENT|NON-FUNCTIONAL-REQUIREMENT)-[A-Z0-9]*\d[A-Z0-9]*\b/i;
@@ -95,8 +96,8 @@ function draftPage(lines, page) {
 export async function inspectPdf(file) {
   const task = getDocument({
     data: new Uint8Array(await file.arrayBuffer()),
-    cMapUrl: "/vendor/cmaps/", cMapPacked: true,
-    standardFontDataUrl: "/vendor/standard_fonts/",
+    cMapUrl: vendorUrl("./vendor/cmaps/"), cMapPacked: true,
+    standardFontDataUrl: vendorUrl("./vendor/standard_fonts/"),
     isEvalSupported: false, useWasm: false, stopAtErrors: true
   });
   const pages = [];
