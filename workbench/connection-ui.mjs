@@ -28,6 +28,7 @@ export function initializeConnections(importFiles, onAiChange) {
   let generation = 0;
   let pollTimer;
   if (location.origin !== "http://127.0.0.1:8765") {
+    let demoAiReady = false;
     byId("sharepoint-title").textContent = "SharePoint link · concept demo";
     byId("cloud-title").textContent = "GitHub Copilot · concept demo";
     const shareCard = byId("sharepoint-title").closest("section");
@@ -50,7 +51,7 @@ export function initializeConnections(importFiles, onAiChange) {
     openAi.status.textContent = "Sample suggestions only · GitHub Copilot is not connected.";
     document.querySelector(".demo-warning span").textContent = "Synthetic examples only. This browser demo does not connect to SharePoint or GitHub Copilot.";
     byId("inventory-consent").closest("label").hidden = true;
-    byId("inventory-ai").hidden = true;
+    byId("inventory-ai").textContent = "Generate sample AI suggestions";
     share.connect.addEventListener("click", () => { share.status.textContent = "Demo connection shown. No Microsoft account was contacted."; });
     share.list.addEventListener("click", () => {
       const mode = !byId("version-checker").hidden ? "versions" : !byId("organizer").hidden ? "inventory" : "pdf";
@@ -58,8 +59,14 @@ export function initializeConnections(importFiles, onAiChange) {
       sampleButton?.click();
       share.status.textContent = mode === "pdf" ? "Sample PDF added below for review." : "Synthetic sample files loaded below.";
     });
-    openAi.connect.addEventListener("click", () => { openAi.status.textContent = "GitHub Copilot connection previewed. Sample suggestions remain simulated."; });
-    return { ai: () => ({ ready: false, model: "" }) };
+    openAi.connect.addEventListener("click", () => {
+      demoAiReady = true;
+      openAi.connect.textContent = "Preview ready";
+      openAi.status.textContent = "Concept preview ready. Generate sample AI suggestions below; no Copilot service is contacted.";
+      document.dispatchEvent(new Event("inventory-ai-changed"));
+      document.dispatchEvent(new Event("demo-ai-connected"));
+    });
+    return { ai: () => ({ ready: demoAiReady, model: "Concept demo" }) };
   }
   const sourceMode = () => !byId("version-checker").hidden ? "versions" : !byId("organizer").hidden ? "inventory" : "pdf";
   const saveReport = () => sourceMode() === "versions" && byId("version-write").checked;

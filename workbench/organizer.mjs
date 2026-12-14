@@ -61,6 +61,7 @@ export function initializeOrganizer(aiState) {
   const exportButton = byId("inventory-export");
   const ai = byId("inventory-ai");
   const consent = byId("inventory-consent");
+  const browserDemo = location.origin !== "http://127.0.0.1:8765";
   const mappingText = byId("mapping-text");
   const rules = [];
   let mapping = new Map(), rows = [], sequence = 0, ruleSequence = 0, pending = false;
@@ -80,7 +81,8 @@ export function initializeOrganizer(aiState) {
 
   function updateButtons() {
     exportButton.disabled = !rows.length;
-    ai.disabled = !aiState().ready || !consent.checked || pending || !rows.some(row => row.file && cloudFormats.test(row.file.name) && row.file.size <= cloudLimit);
+    ai.disabled = !aiState().ready || pending || (browserDemo ? !rows.length :
+      !consent.checked || !rows.some(row => row.file && cloudFormats.test(row.file.name) && row.file.size <= cloudLimit));
   }
 
   function render() {
@@ -141,6 +143,18 @@ export function initializeOrganizer(aiState) {
     status.textContent = rows.length + " documents in the inventory.";
     render();
   }
+  function generateDemoSuggestions() {
+    if (!rows.length) return;
+    for (const row of rows) {
+      const match = samples.find(([title]) => title === row.title);
+      row.suggestion = match ? { scope: match[1], priority: match[2] } :
+        { scope: row.scope || "Review needed", priority: row.priority || "Medium" };
+      row.sample = true;
+    }
+    status.textContent = rows.length + " synthetic AI suggestions shown beside the documents. Rules and manual overrides still take priority. No files were sent.";
+    render();
+  }
+  if (browserDemo) document.addEventListener("demo-ai-connected", generateDemoSuggestions);
 
   byId("inventory-example").addEventListener("click", () => {
     rows = rows.filter(row => !row.demo);
@@ -242,6 +256,10 @@ export function initializeOrganizer(aiState) {
   });
   ai.addEventListener("click", async () => {
     if (ai.disabled) return;
+    if (browserDemo) {
+      generateDemoSuggestions();
+      return;
+    }
     const eligible = rows.filter(row => row.title.trim() && row.file && cloudFormats.test(row.file.name) && row.file.size <= cloudLimit);
     const titles = new Map(eligible.map(row => [row.id, row.title]));
     const batches = [];
