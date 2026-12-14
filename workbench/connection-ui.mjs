@@ -62,7 +62,7 @@ export function initializeConnections(importFiles, onAiChange) {
     openAi.connect.addEventListener("click", () => {
       demoAiReady = true;
       openAi.connect.textContent = "Preview ready";
-      openAi.status.textContent = "Concept preview ready. Generate sample AI suggestions below; no Copilot service is contacted.";
+      openAi.status.textContent = "Sample AI suggestions are shown beside the documents or work items below. No Copilot service is contacted.";
       document.dispatchEvent(new Event("inventory-ai-changed"));
       document.dispatchEvent(new Event("demo-ai-connected"));
     });

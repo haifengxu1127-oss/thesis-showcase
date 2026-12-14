@@ -142,6 +142,7 @@ export function initializeOrganizer(aiState) {
     for (const file of files) rows.push({ scope: "", priority: "", reviewer: "", ...file, id: ++sequence });
     status.textContent = rows.length + " documents in the inventory.";
     render();
+    if (browserDemo && aiState().ready) generateDemoSuggestions();
   }
   function generateDemoSuggestions() {
     if (!rows.length) return;
@@ -163,7 +164,7 @@ export function initializeOrganizer(aiState) {
       return {
       title, fileName: title + "." + extension, link: "https://demo.sharepoint.example/Test/" + encodeURIComponent(title) + "." + extension,
       extraction: "Synthetic metadata",
-      demo: true, sample: true, suggestion: { scope, priority }
+      demo: true, sample: false, suggestion: null
     }; }));
   });
   byId("inventory-local").addEventListener("change", async event => {

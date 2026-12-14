@@ -1,6 +1,6 @@
-import { eligible, exportCsv, inspectPdf, workItemTypes } from "./review.mjs?demo=2";
-import { initializeConnections, post } from "./connection-ui.mjs?demo=2";
-import { initializeOrganizer } from "./organizer.mjs?demo=2";
+import { eligible, exportCsv, inspectPdf, workItemTypes } from "./review.mjs?demo=3";
+import { initializeConnections, post } from "./connection-ui.mjs?demo=3";
+import { initializeOrganizer } from "./organizer.mjs?demo=3";
 
 const picker = document.getElementById("files");
 const chooseFiles = document.getElementById("choose-files");
