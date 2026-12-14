@@ -2,6 +2,9 @@ import { getDocument, GlobalWorkerOptions } from "./vendor/pdf.min.mjs";
 
 const vendorUrl = path => new URL(path, import.meta.url).href;
 GlobalWorkerOptions.workerSrc = vendorUrl("./vendor/pdf.worker.min.mjs");
+if (typeof Worker !== "undefined") {
+  GlobalWorkerOptions.workerPort = new Worker(vendorUrl("./vendor/pdf.worker.min.mjs"), { type: "module" });
+}
 export const workItemTypes = ["Heading", "Information", "Stakeholder Description", "Review needed"];
 
 const knownReference = /\b(?:INFO|PROJECT|FUNCTION-REQUIREMENT|NON-FUNCTIONAL-REQUIREMENT)-[A-Z0-9]*\d[A-Z0-9]*\b/i;

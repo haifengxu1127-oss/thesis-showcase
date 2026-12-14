@@ -152,6 +152,11 @@ function makeRow(doc, row, updateCount) {
 
 function aiPanel(doc) {
   const section = element("details", "", "ai");
+  if (location.origin !== "http://127.0.0.1:8765") {
+    section.append(element("summary", "GitHub Copilot · planned connection"),
+      element("p", "This browser demo shows sample suggestions only. No document text is sent to GitHub Copilot."));
+    return section;
+  }
   section.open = Boolean(doc.aiOpen);
   section.addEventListener("toggle", () => { doc.aiOpen = section.open; });
   const ai = connections.ai();

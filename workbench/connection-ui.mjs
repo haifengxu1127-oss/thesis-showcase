@@ -27,6 +27,40 @@ export function initializeConnections(importFiles, onAiChange) {
   let connected = false;
   let generation = 0;
   let pollTimer;
+  if (location.origin !== "http://127.0.0.1:8765") {
+    byId("sharepoint-title").textContent = "SharePoint link · concept demo";
+    byId("cloud-title").textContent = "GitHub Copilot · concept demo";
+    const shareCard = byId("sharepoint-title").closest("section");
+    const aiCard = byId("cloud-title").closest("section");
+    shareCard.querySelector("p").textContent = "Paste a synthetic example link to preview document discovery. No account is contacted.";
+    aiCard.querySelector("p").textContent = "Preview a proposed GitHub Copilot connection. No key, login, or document content is sent.";
+    aiCard.querySelectorAll("p").item(2).textContent = "AI suggestions shown elsewhere in this demo are sample output, not a live Copilot result.";
+    share.settings.hidden = true;
+    share.consent.closest("label").hidden = true;
+    share.registration.textContent = "Browser-only simulation · no Microsoft sign-in";
+    share.connect.disabled = false;
+    share.connect.textContent = "Preview connection";
+    share.url.placeholder = "https://demo.sharepoint.example/sites/sandbox/test-documents";
+    share.url.value = "https://demo.sharepoint.example/sites/sandbox/test-documents";
+    share.list.disabled = false;
+    share.status.textContent = "Example link ready. Select Find sample files.";
+    openAi.key.closest("label").hidden = true;
+    openAi.model.closest("label").hidden = true;
+    openAi.connect.textContent = "Preview AI connection";
+    openAi.status.textContent = "Sample suggestions only · GitHub Copilot is not connected.";
+    document.querySelector(".demo-warning span").textContent = "Synthetic examples only. This browser demo does not connect to SharePoint or GitHub Copilot.";
+    byId("inventory-consent").closest("label").hidden = true;
+    byId("inventory-ai").hidden = true;
+    share.connect.addEventListener("click", () => { share.status.textContent = "Demo connection shown. No Microsoft account was contacted."; });
+    share.list.addEventListener("click", () => {
+      const mode = !byId("version-checker").hidden ? "versions" : !byId("organizer").hidden ? "inventory" : "pdf";
+      const sampleButton = byId(({ versions: "version-scan-sample", inventory: "inventory-example", pdf: "sample-pdf" })[mode]);
+      sampleButton?.click();
+      share.status.textContent = mode === "pdf" ? "Sample PDF added below for review." : "Synthetic sample files loaded below.";
+    });
+    openAi.connect.addEventListener("click", () => { openAi.status.textContent = "GitHub Copilot connection previewed. Sample suggestions remain simulated."; });
+    return { ai: () => ({ ready: false, model: "" }) };
+  }
   const sourceMode = () => !byId("version-checker").hidden ? "versions" : !byId("organizer").hidden ? "inventory" : "pdf";
   const saveReport = () => sourceMode() === "versions" && byId("version-write").checked;
   byId("version-write-option").hidden = false;
