@@ -1528,18 +1528,20 @@ window.addEventListener("popstate", () => renderLocation(true));
 window.addEventListener("hashchange", () => renderLocation(true));
 renderLocation(false);
 
-if (location.protocol === "http:" && location.hostname === "127.0.0.1") {
+if (location.protocol === "http:" || location.protocol === "https:") {
+  const localServer = location.origin === "http://127.0.0.1:8765";
   const message = document.getElementById("workbench-message");
-  message.textContent = "Loading the local PDF workbench…";
+  message.textContent = "Loading the PDF workbench…";
   const stylesheet = document.createElement("link");
   stylesheet.rel = "stylesheet";
-  stylesheet.href = "/workbench.css";
+  stylesheet.href = localServer ? "/workbench.css" : "workbench/workbench.css";
   const stylesReady = new Promise((resolve, reject) => {
     stylesheet.addEventListener("load", resolve, {once:true});
     stylesheet.addEventListener("error", reject, {once:true});
   });
   document.head.append(stylesheet);
-  Promise.all([stylesReady, import("/workbench.mjs")]).then(() => {
+  Promise.all([stylesReady, import(localServer ? "/workbench.mjs" : "./workbench/workbench.mjs")]).then(() => {
+    if (!localServer) sharedConnections.hidden = true;
     pdfWorkbench.setAttribute("aria-labelledby", workbenchInputHeading.id);
     workbenchNotice.hidden = true;
     document.getElementById("workbench-live").hidden = false;
@@ -1548,7 +1550,7 @@ if (location.protocol === "http:" && location.hostname === "127.0.0.1") {
     document.getElementById("version-notice").hidden = true;
     document.getElementById("version-live").hidden = false;
   }).catch(() => {
-    message.textContent = "The local PDF workbench could not load. Restart the Windows launcher and reload the page.";
+    message.textContent = "The PDF workbench could not load. Reload the page or open the local launcher.";
   });
 }
 </script>
