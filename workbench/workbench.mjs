@@ -102,7 +102,7 @@ function makeRow(doc, row, updateCount) {
   cells[1].append(type);
   if (row.suggestion) {
     cells[1].append(
-      element("small", "OpenAI suggestion: " + row.suggestion, "ai-suggestion"),
+      element("small", (location.origin === "http://127.0.0.1:8765" ? "OpenAI suggestion: " : "Sample AI suggestion: ") + row.suggestion, "ai-suggestion"),
       button("Apply suggestion", () => {
         type.value = row.suggestion;
         revise();
@@ -153,8 +153,8 @@ function makeRow(doc, row, updateCount) {
 function aiPanel(doc) {
   const section = element("details", "", "ai");
   if (location.origin !== "http://127.0.0.1:8765") {
-    section.append(element("summary", "GitHub Copilot · planned connection"),
-      element("p", "This browser demo shows sample suggestions only. No document text is sent to GitHub Copilot."));
+    section.append(element("summary", "GitHub Copilot · sample suggestions"),
+      element("p", "Use Preview AI connection above to show sample suggestions beside the work items. No document text is sent."));
     return section;
   }
   section.open = Boolean(doc.aiOpen);
@@ -303,10 +303,35 @@ samplePdf.addEventListener("click", async () => {
   pdf += `xref\n0 6\n0000000000 65535 f \n${offsets.join("")}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
   await loadFiles([new File([pdf], "Sample system requirements.pdf", {type:"application/pdf"})]);
   selected = documents.at(-1);
+  if (location.origin !== "http://127.0.0.1:8765" && selected.error) {
+    selected.error = "";
+    selected.pages = [{ number: 1, text: "System requirements\nINFO-006 The unit operates indoors.\nFUNCTION-REQUIREMENT-007 The unit shall log a high-temperature alarm." }];
+    selected.rows = [
+      { id: 1, page: 1, type: "Heading", text: "System requirements", classification: "", reference: "", originalId: "", reviewed: false },
+      { id: 2, page: 1, type: "Information", text: "The unit operates indoors.", classification: "INFO", reference: "006", originalId: "INFO-006", reviewed: false },
+      { id: 3, page: 1, type: "Stakeholder Description", text: "The unit shall log a high-temperature alarm.", classification: "FUNCTION-REQUIREMENT", reference: "007", originalId: "FUNCTION-REQUIREMENT-007", reviewed: false }
+    ];
+  }
+  if (location.origin !== "http://127.0.0.1:8765" && connections.ai().ready) showDemoSuggestions(selected);
   renderDocuments();
 });
 const connections = initializeConnections(loadFiles, () => {
   if (selected?.rows.length) renderReview(selected);
   document.dispatchEvent(new Event("inventory-ai-changed"));
+});
+function showDemoSuggestions(doc) {
+  if (!doc?.rows.length) return;
+  for (const row of doc.rows) {
+    if (row.reviewed || !row.text.trim()) continue;
+    row.suggestion = row.type === "Heading" ? "Heading" :
+      row.classification.toUpperCase() === "INFO" ? "Information" : "Stakeholder Description";
+  }
+  doc.aiStatus = "Synthetic AI suggestions shown beside the work items. No text was sent.";
+  renderReview(doc);
+}
+document.addEventListener("demo-ai-connected", () => {
+  if (location.origin === "http://127.0.0.1:8765") return;
+  if (selected) showDemoSuggestions(selected);
+  else samplePdf.click();
 });
 initializeOrganizer(connections.ai);
