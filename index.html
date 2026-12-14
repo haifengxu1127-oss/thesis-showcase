@@ -1540,7 +1540,7 @@ if (location.protocol === "http:" || location.protocol === "https:") {
     stylesheet.addEventListener("error", reject, {once:true});
   });
   document.head.append(stylesheet);
-  Promise.all([stylesReady, import(localServer ? "/workbench.mjs" : "./workbench/workbench.mjs?demo=2")]).then(() => {
+  Promise.all([stylesReady, import(localServer ? "/workbench.mjs" : "./workbench/workbench.mjs?demo=3")]).then(() => {
     sharedConnections.hidden = false;
     pdfWorkbench.setAttribute("aria-labelledby", workbenchInputHeading.id);
     workbenchNotice.hidden = true;
