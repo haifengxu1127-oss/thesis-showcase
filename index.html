@@ -1,0 +1,1560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer Document Review Process | Requirement Assistant with AI</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6fa;--ink:#17243a;--muted:#516078;--blue:#3057c8;--line:#dce3ee;--wire:#8298c2;--loop:#756590;--gap:26px}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,sans-serif}a{color:inherit;text-decoration:none}a:focus-visible,button:focus-visible{outline:3px solid #3057c8;outline-offset:3px}h1,h2,p,ol,dl,dd{margin:0}.wrap{width:min(1360px,calc(100% - 72px));margin-inline:auto}
+header.mast{background:#fff;border-bottom:1px solid var(--line)}.brand{display:inline-flex;align-items:center;gap:10px;padding:13px 0;font-size:14px;font-weight:700}.brand-mark{background:#253e85;color:#fff;display:grid;place-items:center;width:27px;height:27px;flex:none;border-radius:7px;font-size:10px;letter-spacing:.015em}.brand:hover{color:var(--blue)}
+.hero{padding:29px 0 23px}.hero .wrap{display:flex;align-items:center;justify-content:space-between;gap:18px}.hero h1{font-size:clamp(29px,3.8vw,54px);line-height:1.04;letter-spacing:-.055em;text-wrap:balance}.target{border-left:2px solid #5b7cd9;padding:2px 0 2px 14px;max-width:213px;color:var(--muted);font-size:13px}.target strong{display:block;color:#28489e;font-size:17px}
+.board{margin-bottom:26px;padding:22px;border:1px solid var(--line);border-radius:16px;background:white;box-shadow:0 6px 22px #23355d08}.board h2,.outputs h2{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:10px}.grid,.lane{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:var(--gap);list-style:none;padding:0}.lane{position:relative}.grid li,.lane>*{min-width:0}.node{display:grid;position:relative;gap:7px;align-content:start;height:100%;padding:11px;border:1px solid var(--line);border-radius:9px;background:white;font-weight:700;line-height:1.24;}.node small{font-size:11px;font-weight:600;color:var(--muted);line-height:1.3}.node .label{font-size:14px}.node .icon{width:24px;height:24px;display:grid;place-items:center;border-radius:6px;background:#edf2ff;color:#3256b9;font-size:16px}.grid li{position:relative}.grid .node{grid-template-rows:24px 1fr auto;min-height:117px}.grid li:nth-child(n+4):nth-child(-n+6) .node{border-color:#b9c9ed;background:#f9faff}.grid li:not(:last-child)::before,.grid li:not(:last-child)::after,.matrix::after,.matrix::before,.clarify::before,.feedback .matrix-line{position:absolute;pointer-events:none;content:""}
+.grid li:not(:last-child)::before{left:100%;top:50%;width:var(--gap);border-top:1px solid var(--wire)}.grid li:not(:last-child)::after{right:calc(-1 * var(--gap) + 2px);top:calc(50% - 3px);width:5px;height:5px;border-right:1px solid var(--wire);border-top:1px solid var(--wire);transform:rotate(45deg)}
+.phases{margin-bottom:8px}.phase{padding:5px 8px;border-bottom:1px solid #d9e3f6;color:#415a8e;font-size:12px;font-weight:700}.phase:nth-child(1){grid-column:1/4}.phase:nth-child(2){grid-column:4/7}.phase:nth-child(3){grid-column:7/10}
+.compact{display:flex;align-items:center;flex-wrap:wrap;gap:3px 8px;padding:8px 10px}.compact small{flex:1 0 100%;order:1}
+.feedback{margin-top:30px;--branch:26px}.feedback .node{background:#faf9fc;border-color:#e1dbe9;align-content:center;min-height:65px}.feedback .node .label{display:flex;align-items:center;gap:8px}.matrix{grid-column:6/8;grid-row:1}.clarify{grid-column:4/6;grid-row:1}.feedback .node .icon{display:none}.matrix::before,.clarify::before{height:var(--branch);bottom:100%;border-left:1px solid var(--loop)}.matrix::before{left:calc((100% - var(--gap))/4)}.clarify::before{right:calc((100% - var(--gap))/4)}.matrix::after{left:calc((100% - var(--gap))/4 - 3px);top:-8px;width:5px;height:5px;border:solid var(--loop);border-width:0 1px 1px 0;transform:rotate(45deg)}.feedback .matrix-line{grid-column:4/6;grid-row:1;align-self:stretch;inset:0}.feedback .matrix-line::before,.feedback .matrix-line::after{content:"";position:absolute}.feedback .matrix-line::before{top:50%;left:100%;width:var(--gap);border-top:1px solid var(--loop)}.feedback .matrix-line::after{left:100%;top:calc(50% - 3px);width:5px;height:5px;transform:rotate(45deg);border:solid var(--loop);border-width:0 0 1px 1px}.loop-label{grid-column:1/3;grid-row:1;align-self:center;color:#5d506d;font-size:13px;font-weight:700}.loop-label small{display:block;font-weight:550;margin-top:3px}.return-marker{position:absolute;width:5px;height:5px;border:solid var(--loop);border-width:1px 0 0 1px;transform:rotate(45deg);right:calc((100% - var(--gap))/4 - 2px);top:calc(-1 * var(--branch) + 1px)}
+.outputs{border-top:1px solid var(--line);margin-top:18px;padding-top:13px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.outputs h2{margin:0}.output-links{display:flex;gap:8px;flex-wrap:wrap}.output-links .node{background:#f0f4fd}
+.detail{max-width:1020px;padding:24px 0 42px}.back,.next{display:inline-flex;align-items:center;font-weight:700;color:var(--blue)}.back:hover,.next:hover{text-decoration:underline}.detail h1{font-size:clamp(30px,5vw,51px);line-height:1.1;letter-spacing:-.05em;margin:15px 0 6px}.summary{color:var(--muted);font-size:16px;max-width:65ch}.detail-body{margin-top:19px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}.facts{display:grid;grid-template-columns:.75fr 1fr 1fr}.facts div{padding:15px 17px}.facts div+div{border-left:1px solid var(--line)}.facts dt{font-weight:700;color:#34518f;margin-bottom:4px;font-size:12px}.facts dd{color:var(--ink)}.note{padding:13px 17px;border-top:1px solid var(--line);background:#f7f9fd;color:var(--muted)}.note strong{display:block;color:var(--ink);margin-bottom:3px}.nexts{display:flex;flex-wrap:wrap;gap:8px;padding:13px 17px;border-top:1px solid var(--line)}.nexts:empty{display:none}.next{padding:5px 8px;border-radius:6px;background:#eff3fd;font-size:13px}.demo{margin-top:15px;border:1px solid var(--line);border-radius:13px;background:white;padding:15px 17px}.demo h2{font-size:17px}.demo p{margin-top:4px;color:var(--muted)}.choices{display:flex;flex-wrap:wrap;gap:6px;margin:11px 0}.choices button{font:inherit;font-size:13px;background:#f5f7fc;color:#2d4d9e;border:1px solid #d2def7;padding:7px 10px;border-radius:7px;cursor:pointer}.choices button[aria-pressed=true]{background:#2c4fae;color:white;border-color:#2c4fae}.demo .readout{border-left:2px solid #6487df;background:#f2f5fc;padding:8px 10px;color:var(--ink);font-weight:650}
+@media(max-width:1120px){:root{--gap:16px}.wrap{width:calc(100% - 40px)}.board{padding:15px}.grid .node{padding:8px;min-height:126px}.node .label{font-size:13px}}
+@media(max-width:950px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.phases{display:none}.grid li:nth-child(n+4){margin-top:3px}.grid li:nth-child(3n):not(:last-child)::before,.grid li:nth-child(3n):not(:last-child)::after{display:none}.lane{grid-template-columns:repeat(4,minmax(0,1fr))}.matrix{grid-column:1/3}.clarify{grid-column:3/5}.matrix::before,.clarify::before,.matrix::after,.feedback .matrix-line,.return-marker{display:none}.loop-label{grid-column:1/-1;grid-row:auto}.feedback .matrix,.feedback .clarify{grid-row:2}.feedback{row-gap:7px;margin-top:15px}.feedback .matrix::after{display:block;left:100%;top:50%;width:var(--gap);height:0;border:0;border-top:1px solid var(--loop);transform:none}.grid .node{min-height:90px}}
+@media(max-width:570px){.wrap{width:calc(100% - 28px)}.hero{padding:20px 0 14px}.hero .wrap{align-items:flex-start;flex-direction:column;gap:11px}.target{max-width:none;padding-left:9px}.target strong{display:inline;margin-right:5px;font-size:13px}.board{padding:12px}.grid{grid-template-columns:1fr;gap:12px}.grid li{grid-column:auto}.grid li:nth-child(n+4){margin-top:0}.grid li:nth-child(3n):not(:last-child)::before,.grid li:nth-child(3n):not(:last-child)::after{display:block}.grid li:not(:last-child)::before{left:25px;top:100%;height:12px;width:auto;border:0;border-left:1px solid var(--wire)}.grid li:not(:last-child)::after{left:23px;right:auto;top:calc(100% + 5px);transform:rotate(135deg)}.grid .node{grid-template-columns:24px 1fr;grid-template-rows:auto auto;gap:2px 9px;min-height:0;padding:8px 9px;align-items:center}.grid .icon{grid-row:span 2}.grid .label{font-size:14px}.lane{grid-template-columns:1fr 1fr;column-gap:7px}.feedback .matrix::after{width:7px}.feedback .matrix,.feedback .clarify{grid-column:auto}.outputs{display:block}.output-links{margin-top:7px}.facts{grid-template-columns:1fr}.facts div{padding:9px 13px}.facts div+div{border-left:0;border-top:1px solid var(--line)}.note,.nexts,.demo{padding:12px 13px}}
+@media(prefers-reduced-motion:reduce){.node{transition:none}}
+button.view-control{font-family:inherit;text-align:left;cursor:pointer}
+.brand.view-control{border:0;background:transparent;color:inherit}
+.node.view-control{width:100%;color:inherit}
+.back.view-control,.next.view-control{border:0}
+.back.view-control{background:var(--blue);color:white;border-radius:7px;padding:8px 13px;font-size:14px}
+.function-demo{margin-top:19px;border:1px solid var(--line);border-radius:13px;background:#fff;overflow:hidden}
+.detail:has(> .function-demo:not([hidden])){max-width:1360px}
+.mast .mast-links{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.workbench-link{color:var(--blue);font-size:13px;font-weight:650;text-align:right;background:none;border:0;padding:7px 0;cursor:pointer}
+.workbench-section{margin-top:19px;scroll-margin-top:132px}
+.site-header{position:sticky;top:0;z-index:10}
+.demo-warning{background:#ffedd4;border-top:1px solid #f3cb94;border-bottom:1px solid #e8ba7c;color:#653a16;padding:7px 0;font-size:13px}
+.demo-warning strong{font-weight:750}.demo-warning span{display:inline-block;margin-left:6px}
+.workbench-notice{border:1px solid var(--line);border-radius:11px;background:white;padding:15px}
+.workbench-notice p{margin:5px 0;color:var(--muted)}
+.workbench-notice a{color:var(--blue);text-decoration:underline}
+.detail-body{max-width:1020px}
+.function-head,.function-controls{padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.function-head h2{font-size:18px}.function-head span{font-size:12px;color:var(--muted)}
+.function-controls{border-top:1px solid var(--line);display:grid;grid-template-columns:1fr}
+.function-steps{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,48px minmax(0,1fr));align-items:stretch;gap:6px}
+.flow-origin{min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:#f7f9fd}
+.flow-edge{display:grid;align-self:center;justify-items:center;gap:1px;color:var(--muted);font-size:10px;white-space:nowrap}
+.flow-edge>span{font-size:14px;line-height:1}
+.function-controls button{font:inherit;font-size:12px;cursor:pointer;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:#f7f9fd;color:var(--ink)}
+.function-controls .flow-stage{display:grid;align-content:start;gap:5px;text-align:left;min-height:84px;min-width:0;overflow-wrap:anywhere}
+.flow-stage small{display:block;font-size:10px;line-height:1.35;color:#516078}.flow-stage[aria-current=step] small{color:#e5edff}
+.flow-stage .flow-file-list{display:grid;gap:1px}
+@media(max-width:850px){.function-steps{display:flex;align-items:stretch;flex-wrap:wrap}.flow-origin{flex-basis:100%}.flow-stage{flex:1 1 88px}}
+.function-controls button[aria-current=step]{background:#2c4fae;color:white;border-color:#2c4fae}
+.function-controls .flow-origin:not([aria-current]):hover{background:#e8efff;border-color:#9bb2eb}
+#function-demo .function-head{padding:16px 20px}
+#function-demo .function-head>div{display:grid;gap:3px}
+#function-demo .function-head #function-playback{min-width:132px;padding:8px 13px;border:1px solid #284aab;border-radius:7px;background:#284aab;color:white;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+#function-demo .function-head #function-playback:hover{background:#1d397f}
+#function-demo .function-head #function-playback:disabled{background:#f7f9fd;color:var(--muted);border-color:var(--line);cursor:default}
+#function-demo .function-controls{padding:12px 20px}
+.function-screen{padding:12px 16px;background:#f4f7fc;border-top:1px solid var(--line)}
+.function-caption{display:grid;font-size:13px;color:var(--muted);margin-bottom:10px}.function-caption strong{color:var(--ink)}
+.function-caption>p,.doc-body>section,.doc-status>span{grid-area:1/1;visibility:hidden;opacity:0}
+[data-phase="0"] [data-panel="0"],[data-phase="1"] [data-panel="1"],[data-phase="2"] [data-panel="2"],[data-phase="3"] [data-panel="3"]{visibility:visible;opacity:1}
+.sharepoint-source{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:12px}
+.sharepoint-source>strong{flex-basis:100%;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.sharepoint-source .brand-mark{width:21px;height:21px;border-radius:5px;font-size:8px}
+.sharepoint-source label{font-weight:650}.sharepoint-source input{flex:1;min-width:145px;border:1px solid var(--line);border-radius:5px;padding:5px 7px;background:#f7f9fd;color:var(--ink);font:inherit}
+.sharepoint-source>span{min-width:91px;text-align:right;color:var(--muted)}
+[data-discovery="1"] .sharepoint-source input{animation:paste-highlight .7s ease-out}
+@keyframes paste-highlight{from{background:#dce7ff;border-color:#7896df}to{background:#f7f9fd;border-color:var(--line)}}
+.source-display{display:grid}.source-display>*{grid-area:1/1}
+.discovery-message{align-self:start;border:1px dashed #b6c4df;border-radius:8px;padding:19px;color:var(--muted);background:#f8faff;font-size:13px}
+.function-screen[data-discovery="0"] .doc-tracks,.function-screen[data-discovery="1"] .doc-tracks{visibility:hidden}
+.function-screen[data-discovery="0"] .doc-tracks,.function-screen[data-discovery="1"] .doc-tracks{opacity:0}
+.function-screen[data-discovery="0"] .doc-tracks,.function-screen[data-discovery="1"] .doc-tracks{display:none}
+.function-screen[data-phase="0"][data-discovery="2"] .doc-tracks{animation:doc-sort .25s ease-out}
+.function-screen[data-discovery="2"] .discovery-message{visibility:hidden}
+@media(prefers-reduced-motion:reduce){.function-screen[data-phase="0"][data-discovery="2"] .doc-tracks,[data-discovery="1"] .sharepoint-source input{animation:none}}
+.doc-tracks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.doc-track{display:grid;grid-template-rows:auto 1fr auto;min-width:0;background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.doc-header{background:var(--tint);padding:8px 10px;display:flex;align-items:center;gap:7px;min-height:44px}
+.doc-header strong{font-size:12px;overflow-wrap:anywhere}.doc-header small{margin-left:auto;font-size:10px;color:var(--muted)}
+.pdf-tag{background:#fff;border:1px solid var(--line);border-radius:4px;font-size:10px;font-weight:700;padding:1px 5px}
+.doc-body{display:grid;align-items:start;min-width:0;padding:9px;min-height:251px}
+.doc-body h3{margin:0 0 7px;font-size:12px;color:#304877}
+.pdf-page{background:white;border:1px solid #aeb9ce;box-shadow:0 2px 6px #243d6a17;margin:0 auto;padding:9px;font-size:10.5px;line-height:1.35;min-width:0}
+.pdf-page.portrait{width:min(100%,190px);min-height:210px}.pdf-page.landscape{width:100%;min-height:128px}
+.pdf-page h4{margin:0 0 7px;font-size:13px;line-height:1.2}.pdf-page p{margin:0}
+.pdf-ref{font:700 9px/1.3 "Consolas",monospace;color:#2c4e99}.pdf-ref{display:block;text-align:right}
+.pdf-stake{border:1px solid var(--line);padding:6px;margin-top:6px}
+.landscape .pdf-layout{display:grid;grid-template-columns:1fr 1.25fr;gap:6px;align-items:start}
+.landscape .pdf-stake{margin-top:0}.pdf-page.brief{background:#fcfbf6}.brief h4{border-bottom:2px solid #8e7650;padding-bottom:4px}
+.pdf-spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.pdf-spread .pdf-page{width:100%;margin:0}
+.normalized-page{width:min(100%,290px);min-height:208px}.normalized-page h4:not(:first-child){margin-top:11px}
+.normalized-page .item-corners{display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px;align-items:start;margin-bottom:4px}
+.normalized-page .item-classification,.normalized-page .pdf-ref{font:700 9px/1.3 "Consolas",monospace;color:#2c4e99;overflow-wrap:anywhere}
+.normalized-page .pdf-ref{max-width:128px}
+.normalized-page .generated-id{color:inherit;font-weight:400}
+[data-phase="2"] .normalized-page .pdf-stake{animation:doc-row .45s both;animation-delay:calc(var(--order) * 90ms)}
+.doc-status{display:grid;min-height:39px;border-top:1px solid var(--line);padding:8px 9px;background:#fafbfe;color:#405476;font-size:11px}
+.doc-status strong{color:#2c4795}
+.extract-path{position:relative;display:grid;gap:6px;padding:3px 0}
+.extract-chip{padding:5px 6px;border:1px dashed #9aabc7;border-radius:5px;font-size:11px;background:var(--tint);overflow-wrap:anywhere;transform:rotate(var(--tilt));line-height:1.35}
+.extract-chip small{display:block;font-weight:750;color:#3f527b}.ai-target{margin:9px 0 0;padding:5px 8px;background:#253e85;color:white;border-radius:6px;text-align:center;font-size:11px;font-weight:700}
+.page-stamp{display:inline-block;margin:4px 0 0;padding:2px 4px;border-radius:4px;background:#e9eefb;color:#304c91;font-size:10px;font-weight:700}
+[data-phase="1"] .page-stamp{animation:stamp-in .38s 1.5s both}
+@keyframes stamp-in{from{opacity:0;transform:translateY(-5px) scale(1.13)}to{opacity:1;transform:translateY(0) scale(1)}}
+.extract-particle{position:absolute;top:15px;left:5px;right:5px;z-index:1;pointer-events:none;background:var(--tint);padding:4px;border:1px solid #8ea6d8;border-radius:5px;text-align:center;font-size:10px;opacity:0}
+[data-phase="1"] .extract-particle{animation:doc-extract 1.25s ease-in both;animation-delay:calc(var(--order) * 240ms)}
+[data-phase="1"] .extract-chip{animation:doc-sort .35s 1.4s both}
+.function-demo.paused *{animation-play-state:paused!important}
+@keyframes doc-extract{0%{opacity:0;transform:translateY(calc(var(--order) * 26px))}20%,75%{opacity:1}100%{opacity:0;transform:translateY(127px) scale(.65)}}
+@keyframes doc-sort{from{opacity:0}to{opacity:1}}
+.doc-output table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:10.5px;line-height:1.35;overflow-wrap:anywhere;text-align:left}.doc-output th,.doc-output td{padding:6px 4px;vertical-align:top;border-bottom:1px solid var(--line)}.doc-output th{background:#e8effc;color:#29458e}.doc-output th:nth-child(1){width:22%}.doc-output th:nth-child(2){width:28%}.doc-output th:nth-child(3){width:24%}.doc-output .heading-row{background:#f1f5fb;color:#243f80;font-weight:700}.generated-id,.source-id{display:block;color:#304c91;font-size:9px}
+@keyframes doc-row{from{opacity:.15;transform:translateY(var(--offset))}to{opacity:1;transform:translateY(0)}}
+@media(max-width:780px){.doc-tracks{grid-template-columns:1fr}.doc-body{min-height:0}}
+@media(prefers-reduced-motion:reduce){.extract-particle{display:none}.extract-chip,.page-stamp,.normalized-page .pdf-stake{animation:none!important}}
+.detail:has(> #organizer:not([hidden])){max-width:1360px}
+#organizer{margin-top:19px}
+.inventory-demo .function-head{padding:16px 20px;gap:12px}
+.inventory-demo :is(#organizer-play,#analysis-play){min-width:140px;padding:8px 13px;border:1px solid #284aab;border-radius:7px;background:#284aab;color:white;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.inventory-demo :is(#organizer-play,#analysis-play):hover{background:#1d397f}
+.inventory-demo .function-screen{padding:16px 20px;background:#f2f5fb}
+.inventory-frame{display:none;min-width:0}.inventory-frame.current{display:block}
+.inventory-frame-header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.inventory-frame-header p{margin:0;color:var(--muted);font-size:13px}
+.inventory-preview{border:1px solid #d6dfef;border-radius:8px;background:white;overflow:auto}
+.inventory-preview table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-space:nowrap}
+.inventory-preview th,.inventory-preview td{padding:8px 11px;border-bottom:1px solid #e6ecf5}
+.inventory-preview th{background:#e8effb;color:#29458e}.inventory-preview tr:last-child td{border-bottom:0}
+.inventory-preview td:last-child{white-space:normal;overflow-wrap:anywhere}
+.inventory-preview .current-value{color:#284aab;font-weight:650}
+.inventory-demo .function-controls{padding:12px 20px}
+.inventory-demo .organizer-steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.inventory-paste{padding:12px 14px;margin-bottom:14px;border:1px solid #d6dfef;border-radius:8px;background:white}
+.inventory-paste label{display:grid;gap:6px;color:#29458e;font-weight:650;font-size:13px}
+.inventory-paste input{width:100%;padding:8px;border:1px solid #c9d6f1;border-radius:5px;font:inherit;background:#f7f9fd}
+.organizer-file-list{list-style:none;padding:0;margin:0;border:1px solid #d6dfef;border-radius:8px;background:white}
+.organizer-file-list li{padding:10px 14px;font-size:13px}
+.organizer-file-list li+li{border-top:1px solid #e6ecf5}
+.organizer-file-list strong{overflow-wrap:anywhere}
+.organizer-file-header{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.organizer-file-format{min-width:39px;color:#284aab;font-size:11px;font-weight:750}
+.inventory-preview .organizer-evidence{min-width:190px;white-space:pre-wrap;overflow-wrap:anywhere}
+.organizer-rule-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.organizer-rule-cards article{padding:12px;border:1px solid #d6dfef;border-radius:8px;background:white}
+.organizer-rule-cards ul{margin:8px 0 0;padding-left:17px;font-size:13px}
+.inventory-demo .organizer-steps small{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+.inventory-demo .organizer-steps [aria-current=step] small{color:#e7eeff}
+@media(max-width:680px){.organizer-rule-cards{grid-template-columns:1fr}}
+.inventory-frame.current .organizer-file-list li{animation:doc-sort .3s ease-out both;animation-delay:calc(var(--order) * 35ms)}
+@media(prefers-reduced-motion:reduce){.inventory-frame.current .organizer-file-list li{animation:none}}
+.inventory-demo .organizer-steps button{text-align:left;display:flex;align-items:center;gap:8px;min-height:44px}
+.inventory-demo .organizer-steps button>span[aria-hidden=true]{display:grid;place-items:center;min-width:23px;height:23px;border-radius:5px;background:#e4ecfb;color:#284aab;font-weight:750}
+.inventory-frame.current tbody{animation:doc-sort .25s ease-out}
+@media(max-width:680px){.inventory-demo .organizer-steps{grid-template-columns:repeat(2,minmax(0,1fr))}.inventory-frame-header{display:block}}
+@media(prefers-reduced-motion:reduce){.inventory-frame.current tbody{animation:none}}
+.grid .label{overflow-wrap:anywhere}
+.grid .node small{min-block-size:2lh}
+@media(min-width:951px) and (max-width:1120px){.grid .node small{min-block-size:3lh}}
+@media(max-width:570px){.grid .node small{min-block-size:0}}
+.home-workbench{margin:0 auto 34px;scroll-margin-top:107px}
+.home-workbench h2{margin-bottom:10px;font-size:23px}
+.home-workbench-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#review-workflow .organizer-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+#review-workflow[data-mode=prepare] .organizer-steps{grid-template-columns:repeat(4,minmax(0,1fr))}
+#review-workflow-example h3{margin:0 0 6px}
+.analysis-sources,.analysis-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.analysis-sources>div,.analysis-fields>div{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff}
+.analysis-fields dt{font-weight:750;color:var(--blue)}
+.analysis-sources .source-brand{display:flex;align-items:center;gap:8px;height:44px;margin-bottom:7px;line-height:1.2}
+.source-brand img{display:block;width:auto;height:44px;max-width:100%;object-fit:contain;object-position:left center}
+.source-brand img[alt=""]{height:36px}
+.analysis-sources mark,.analysis-item mark{background:#ffe9ad;color:#573d10;border-radius:3px;padding:1px 3px}
+.analysis-fields dd>small{font-size:12px;margin-top:3px}
+.analysis-sources>div{position:relative;overflow:hidden}
+@keyframes scan-record{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media(prefers-reduced-motion:no-preference){
+ .analysis-motion .analysis-sources>div::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 28%,#759aff33 50%,transparent 72%);animation:scan-record 1s ease-in-out both}
+ .analysis-motion .analysis-sources>div:nth-child(2)::after{animation-delay:.4s}
+ .analysis-motion .analysis-sources>div:nth-child(3)::after{animation-delay:.8s}
+}
+.analysis-fields dd{margin-top:4px}
+.analysis-fields small{display:block;color:var(--muted)}
+.analysis-fields .expert-check{display:flex;align-items:center;gap:7px;margin-top:8px;font-size:12px;font-weight:650;color:#284aab;cursor:pointer}
+.analysis-fields .expert-check input{width:16px;height:16px;margin:0;accent-color:#3057c8}
+.analysis-fields .expert-check:has(input:checked){color:#176a49}
+.analysis-review-state{margin-top:10px;font-size:13px;font-weight:700;color:#284aab}
+.analysis-review-state.complete{color:#176a49}
+.polarion-preview{margin-top:12px;border:1px solid #c9d6eb;border-radius:9px;overflow:hidden;background:#fff}
+.polarion-preview-bar{display:flex;align-items:center;gap:11px;padding:8px 12px;background:#e8effb;color:#233e84;font-size:12px;border-bottom:1px solid #c9d6eb}
+.polarion-preview-bar img{width:24px;height:24px;object-fit:contain}
+.polarion-preview-bar strong{font-size:14px}
+.polarion-preview-bar span{margin-left:auto;color:#516078}
+.polarion-preview-path{padding:7px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--muted)}
+.polarion-preview-body{display:grid;grid-template-columns:185px minmax(0,1fr)}
+.polarion-preview-nav{padding:12px;background:#f4f7fc;border-right:1px solid var(--line);font-size:12px;color:var(--muted)}
+.polarion-preview-nav strong{display:block;color:#233e84;margin-top:8px}
+.polarion-preview-content{padding:14px 18px}
+.polarion-preview-content h4{margin:0 0 7px;font-size:17px}
+.polarion-preview-content p{margin:0 0 13px}
+.polarion-preview-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.polarion-preview-meta div{border-top:1px solid var(--line);padding-top:7px;font-size:13px}
+.polarion-preview-meta strong{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}
+.assistant-preview{border-top:1px solid #c9d6eb;background:#fff}
+.assistant-preview-bar{display:flex;align-items:center;gap:9px;padding:10px 12px;background:#e8effb;color:#233e84;font-size:14px;font-weight:750}
+.assistant-preview-bar .brand-mark{width:24px;height:24px;background:#284aab;color:#fff}
+.assistant-preview-bar small{font-size:11px;color:#516078;font-weight:650}
+.assistant-preview-body{padding:12px 13px;background:#f2f5fb}
+.assistant-preview-body .analysis-visual{margin:0 0 12px}
+.assistant-preview-body .analysis-sources,.assistant-preview-body .analysis-fields{margin-top:0}
+.assistant-preview-body .analysis-review-state{margin-top:10px}
+@media(max-width:680px){.polarion-preview-body{grid-template-columns:1fr}.polarion-preview-nav{display:none}.polarion-preview-meta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.analysis-step-state{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:12px;font-weight:700;color:#284aab}
+.analysis-step-state.done{color:#176a49}
+.analysis-step-state .state-icon{display:inline-grid;place-items:center;width:16px;height:16px;border:1px solid currentColor;border-radius:4px;font-size:12px}
+#review-workflow[data-mode=prepare] #review-workflow-example{min-height:240px}
+#review-workflow[data-mode=traceability] .organizer-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
+#review-workflow[data-mode=traceability] #review-workflow-example{min-height:340px}
+.trace-shell{margin-top:12px;border:1px solid #c9d6eb;border-radius:10px;overflow:hidden;background:#fff}
+.trace-shell-bar{display:flex;align-items:center;gap:9px;padding:10px 14px;background:#e8effb;color:#233e84;font-weight:750}
+.trace-shell-bar .brand-mark{width:24px;height:24px;background:#284aab;color:#fff}
+.trace-shell-bar small{margin-left:auto;color:#516078;font-size:11px}
+.trace-content{padding:14px;background:#f7f9fd}
+.trace-docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.trace-doc{min-width:0;padding:14px;border:1px solid #d2def7;border-radius:8px;background:#fff}
+.trace-doc small{display:block;color:var(--muted);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.04em}
+.trace-doc strong{display:block;margin:6px 0;font-size:16px}
+.trace-doc p{margin:0 0 10px;font-size:13px}
+.trace-doc mark{padding:1px 3px;border-radius:3px;background:#fff1b8}
+.trace-doc-foot{font-size:12px;color:#516078;border-top:1px solid var(--line);padding-top:8px}
+.trace-source-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.trace-source{min-width:0;padding:10px;border:1px solid #d2def7;border-radius:7px;background:#fff}
+.trace-source img{width:23px;height:23px;object-fit:contain;vertical-align:middle;margin-right:6px}
+.trace-source strong{font-size:12px}
+.trace-source small{display:block;margin-top:6px;color:var(--muted);font-size:11px}
+.trace-source .trace-decision{display:inline-block;margin-top:8px;padding:3px 7px;border-radius:5px;background:#e6edf9;color:#233e84;font-size:11px;font-weight:750}
+.trace-source .trace-decision.not-ok{background:#fff0eb;color:#a63b32}
+.trace-compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.trace-compare div{padding:10px;border-radius:7px;background:#fff;border:1px solid #d2def7;font-size:12px}
+.trace-compare strong{display:block;margin-bottom:4px;color:#233e84}
+.trace-difference{border-color:#f0b5ac!important;background:#fff5f2!important}
+.trace-difference strong{color:#a63b32}
+.trace-review{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding:12px;border:1px solid #d2def7;border-radius:8px;background:#fff}
+.trace-review label{display:flex;align-items:center;gap:8px;color:#233e84;font-weight:750;cursor:pointer}
+.trace-review input{width:18px;height:18px;accent-color:#3057c8}
+.trace-review output{font-size:12px;color:#516078}
+.trace-review-form{display:grid;grid-template-columns:220px minmax(0,1fr) auto;align-items:end;gap:10px;margin-top:12px;padding:12px;border:1px solid #d2def7;border-radius:8px;background:#fff}
+.trace-review-form label{display:grid;gap:5px;font-size:12px;font-weight:750;color:#233e84}
+.trace-review-form select,.trace-review-form textarea{width:100%;min-height:37px;padding:7px;border:1px solid #c9d6eb;border-radius:6px;background:#fff;font:inherit;color:var(--ink)}
+.trace-review-form textarea{resize:vertical;min-height:37px}
+.trace-review-form button{min-height:37px;padding:8px 13px;border:0;border-radius:6px;background:#3057c8;color:#fff;font:inherit;font-weight:750;cursor:pointer}
+.trace-review-form button:hover{background:#2346af}
+.trace-review-form output{grid-column:1/-1;font-size:12px;color:#516078}
+@media(max-width:850px){.trace-review-form{grid-template-columns:1fr}}
+@media(max-width:680px){#review-workflow[data-mode=traceability] .organizer-steps,.trace-docs,.trace-source-list,.trace-compare{grid-template-columns:1fr}}
+.analysis-visual{margin:12px 0;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:10px}
+.analysis-item,.analysis-activity{padding:10px 12px;border:1px solid #d2def7;border-radius:8px;background:#fff}
+.analysis-activity{display:grid;align-content:center;gap:7px;background:#edf2ff}
+.analysis-activity small,.analysis-item small,.analysis-sources small{display:block;color:var(--muted)}
+.analysis-item p{margin:5px 0 0}
+.analysis-sources .source-quote{margin:6px 0 0;padding-top:6px;border-top:1px solid var(--line);font-size:13px;font-weight:600}
+.analysis-transfer{font-weight:750;color:#284aab}
+@keyframes analysis-arrival{from{transform:translateX(-12px);opacity:.35}to{transform:translateX(0);opacity:1}}
+@media(prefers-reduced-motion:no-preference){
+ .analysis-motion .analysis-activity,.analysis-motion .analysis-sources>div,.analysis-motion .analysis-fields>div{animation:analysis-arrival .45s ease-out both}
+ .analysis-motion .analysis-sources>div:nth-child(2),.analysis-motion .analysis-fields>div:nth-child(2){animation-delay:.19s}
+ .analysis-motion .analysis-sources>div:nth-child(3),.analysis-motion .analysis-fields>div:nth-child(3){animation-delay:.38s}
+}
+@media(max-width:680px){#review-workflow[data-mode] .organizer-steps,.analysis-sources,.analysis-fields{grid-template-columns:1fr}}
+@media(max-width:570px){.analysis-visual{grid-template-columns:1fr}}
+.home-tool{min-width:0;display:grid;align-content:space-between;gap:14px;padding:17px;border:1px solid var(--line);border-radius:11px;background:white}
+.home-tool h3{margin:0 0 5px;font-size:17px}.home-tool p{color:var(--muted)}
+.home-tool button{justify-self:start;border:1px solid #284aab;border-radius:6px;padding:7px 12px;background:#284aab;color:white;font:inherit;font-weight:650;font-size:13px;cursor:pointer}
+.home-tool button:hover{background:#1d397f}
+@media(max-width:620px){.home-workbench-grid{grid-template-columns:1fr}}
+#version-checker{margin-top:19px}
+.detail:has(> #version-checker:not([hidden])){max-width:1360px}
+.version-report{margin:12px 0}
+.version-report .connection-actions{margin:9px 0}
+.version-report .table-scroll{margin-top:8px}
+.version-status{font-weight:750}.version-row.unchanged td{background:#d9f3e1;color:#17553a}.version-row.changed td,.version-row.added td{background:#fbdcda;color:#872e29}.version-row.needs-verification td{background:#fff0d6;color:#704717}.version-demo-content{min-height:150px}
+#version-play{min-width:132px;padding:8px 13px;border:1px solid #284aab;border-radius:7px;background:#284aab;color:white;font:inherit;font-weight:700;cursor:pointer}
+.version-source{display:flex;align-items:end;gap:12px;margin-bottom:12px}
+.version-source label{flex:1}
+.version-source small{color:var(--muted);padding-bottom:8px}
+.version-frame-title{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+.version-frame-title small{color:var(--muted)}
+@media(min-width:1000px){#version-checker .organizer-steps{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:681px) and (max-width:999px){#version-checker .organizer-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.version-preview{animation:version-reveal .32s ease-out}
+@keyframes version-reveal{from{opacity:.35}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.version-preview{animation:none}}
+</style>
+</head>
+<body>
+<header class="mast site-header">
+  <div class="wrap mast-links"><button type="button" class="brand view-control"><span class="brand-mark" aria-hidden="true">RA</span> Requirement Assistant with AI</button><button type="button" class="workbench-link" id="jump-workbench">Workbench</button></div>
+  <div class="demo-warning" role="note"><div class="wrap"><strong>Demo version. Do not paste company SharePoint links or upload company files.</strong><span>Use personal or synthetic test data only. Cloud analysis sends test files or text to OpenAI.</span></div></div>
+</header>
+<main>
+<div id="home">
+<div class="hero mast"><div class="wrap"><div><h1 id="home-title" tabindex="-1">Customer Document Review Process</h1></div><div class="target"><strong>7-day target</strong> Customer document to first compliance matrix</div></div></div>
+<section class="board wrap" aria-labelledby="process-title">
+<h2 id="process-title">Review workflow</h2>
+<div class="lane phases" aria-hidden="true"><div class="phase">Intake &amp; preparation</div><div class="phase">Technical review</div><div class="phase">Approval &amp; release</div></div>
+<ol class="grid" id="process"></ol>
+<div class="lane feedback" id="feedback"><p class="loop-label">Customer feedback loop<small>Expert review → matrix → clarification → requirement review</small></p><span class="matrix-line" aria-hidden="true"></span></div>
+<div class="outputs"><h2>Engineering outputs</h2><div class="output-links" id="outputs"></div></div>
+</section>
+<section class="home-workbench wrap" id="home-workbench" aria-labelledby="home-workbench-title" tabindex="-1">
+  <h2 id="home-workbench-title">Workbench</h2>
+  <div class="home-workbench-grid">
+    <article class="home-tool">
+      <div><h3>Check SharePoint Versions</h3><p>Compare a folder’s current files with a saved snapshot to find newer versions and items that need verification.</p></div>
+      <button type="button" id="open-version-checker">Open Version Checker</button>
+    </article>
+    <article class="home-tool">
+      <div><h3>Organize Customer Documents</h3><p>Build a document list with titles and source links. Set Scope, Priority, and reviewers before exporting.</p></div>
+      <button type="button" id="open-document-organizer">Open Document Organizer</button>
+    </article>
+    <article class="home-tool">
+      <div><h3>Import &amp; Review Requirements</h3><p>Extract work items from inside each PDF, review the results, and export a separate CSV per file.</p></div>
+      <button type="button" id="open-requirement-import">Open Import Assistant</button>
+    </article>
+    <article class="home-tool">
+      <div><h3>Prepare for Analysis</h3><p><strong>Workflow step 3</strong> · Scan past projects for similar requirements and review AI suggestions for Polarion fields.</p></div>
+      <button type="button" id="open-analysis-preparation">Open Analysis Preparation</button>
+    </article>
+    <article class="home-tool">
+      <div><h3>Requirement Review and Traceability</h3><p>See how similar requirements were reviewed before, including decisions and comments.</p></div>
+      <button type="button" id="open-traceability">Open Requirement Review and Traceability</button>
+    </article>
+  </div>
+</section>
+</div>
+<article class="detail wrap" id="detail" hidden>
+<button type="button" class="back view-control"><span aria-hidden="true">←</span>&nbsp; Back to workflow</button>
+<h1 id="detail-title" tabindex="-1"></h1>
+<p class="summary" id="summary"></p>
+<section class="function-demo" id="function-demo" aria-labelledby="function-title" hidden>
+  <div class="function-head"><div><h2 id="function-title">How it works</h2><span>Simulated example · No files are processed or sent</span></div><button type="button" id="function-playback">Play</button></div>
+  <div class="function-controls">
+    <div class="function-steps" role="group" aria-label="Workflow stages and handoffs">
+      <button type="button" class="flow-origin flow-stage" id="start-sharepoint" aria-label="SharePoint" aria-describedby="sharepoint-restart-hint">
+        <strong>SharePoint</strong><small id="sharepoint-restart-hint">Start from the link</small>
+      </button>
+      <span class="flow-edge">Automatic <span aria-hidden="true">→</span></span>
+      <button type="button" class="flow-stage" data-function-step="0" aria-label="Source files">
+        <strong>Source files</strong><small class="flow-file-list" id="source-file-list"></small>
+      </button>
+      <span class="flow-edge">Automatic <span aria-hidden="true">→</span></span>
+      <button type="button" class="flow-stage" data-function-step="1" aria-label="AI extraction">
+        <strong>AI extraction</strong><small>Extract text and IDs per PDF</small>
+      </button>
+      <span class="flow-edge">Automatic <span aria-hidden="true">→</span></span>
+      <button type="button" class="flow-stage" data-function-step="2" aria-label="Structure for Semantha">
+        <strong>Structure for Semantha</strong><small>Use one template to import all files</small>
+      </button>
+      <span class="flow-edge" aria-hidden="true"><span>→</span></span>
+      <button type="button" class="flow-stage" data-function-step="3" aria-label="Siemens Polarion">
+        <strong>Siemens Polarion</strong><small>View separate import records</small>
+      </button>
+    </div>
+  </div>
+  <div class="function-screen">
+    <div class="function-caption" id="function-caption"></div><span id="function-announcement" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>
+    <div class="sharepoint-source">
+      <strong><span class="brand-mark" aria-hidden="true">RA</span> Requirement Assistant with AI</strong>
+      <label for="sharepoint-example-link">SharePoint link</label>
+      <input id="sharepoint-example-link" type="text" placeholder="Paste a SharePoint link into Requirement Assistant with AI." readonly>
+      <span id="sharepoint-link-status"></span>
+    </div>
+    <div id="function-visual"></div>
+  </div>
+</section>
+<section class="workbench-section" id="pdf-workbench" aria-labelledby="workbench-title" tabindex="-1" hidden>
+  <div class="workbench-notice" id="workbench-notice">
+    <h2 id="workbench-title">Process PDFs</h2>
+    <p id="workbench-message">This copy was opened as a file. Run <strong>Start PDF workbench.cmd</strong> to enable PDF processing in this website.</p>
+    <a href="http://127.0.0.1:8765/#step/documents">Open the local website</a>
+  </div>
+  <div id="workbench-live" aria-label="Local PDF processing" hidden>
+    <div class="connections" aria-label="Demo connections">
+      <section class="panel connection-card" aria-labelledby="sharepoint-title">
+        <h2 id="sharepoint-title">SharePoint test connection</h2>
+        <p>Start here and complete sign-in on Microsoft's official page using a non-company Microsoft 365 test account.</p>
+        <p id="sp-registration-status" class="connection-state">Checking for a test app registration…</p>
+        <details id="sp-app-settings" class="connection-settings">
+          <summary>App registration settings</summary>
+          <p>Use a test-tenant Entra app with <strong>Allow public client flows</strong> and delegated <code>Sites.Read.All</code> plus <code>Files.Read</code>. To save a version workbook, approve <code>Files.ReadWrite</code> instead of <code>Files.Read</code>. Device sign-in requires no client secret or redirect URI.</p>
+          <div class="connection-fields">
+            <label>Microsoft Entra tenant ID<input id="sp-tenant" type="text" autocomplete="off" placeholder="Test directory GUID"></label>
+            <label>Application client ID<input id="sp-client" type="text" autocomplete="off" placeholder="Public client app GUID"></label>
+          </div>
+        </details>
+        <label class="confirm-line"><input id="sp-confirm" type="checkbox"> I am using a non-company test tenant.</label>
+        <div class="connection-actions">
+          <button type="button" class="button primary" id="sp-connect" disabled>Connect Microsoft 365</button>
+          <button type="button" class="button" id="sp-disconnect" hidden>Disconnect</button>
+        </div>
+        <div id="sp-verification" class="connection-note" hidden>
+          <a id="sp-verify-link" href="https://microsoft.com/devicelogin" target="_blank" rel="noopener noreferrer">Open Microsoft sign-in</a>
+          <p>Enter code <strong id="sp-code"></strong> on Microsoft's page. This website will update when you finish.</p>
+        </div>
+        <p id="sp-status" class="connection-state" role="status">Not connected.</p>
+        <label class="connection-url">Test SharePoint URL<input id="sp-url" type="url" autocomplete="off" placeholder="https://demo-tenant.sharepoint.com/sites/Sandbox/Shared%20Documents"></label>
+        <button type="button" class="button" id="sp-list" disabled>Find test PDFs</button>
+        <div id="sp-files" class="connection-files" hidden></div>
+      </section>
+      <section class="panel connection-card" aria-labelledby="cloud-title">
+        <h2 id="cloud-title">Cloud AI settings</h2>
+        <p>Provider: <strong>OpenAI</strong>. Test Connection checks access to the selected model without sending document text.</p>
+        <div class="connection-fields">
+          <label>Model ID<input id="ai-model" type="text" value="gpt-5.4-mini" autocomplete="off"></label>
+          <label>OpenAI API key<input id="ai-key" type="password" placeholder="Enter your personal test API key" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div class="connection-actions">
+          <button type="button" class="button" id="ai-connect">Test Connection</button>
+          <button type="button" class="button" id="ai-clear" hidden>Clear API key</button>
+        </div>
+        <p id="ai-status" class="connection-state" role="status">No cloud connection configured.</p>
+        <p>The verified key is held in local server memory for this session. Use <strong>Run AI</strong> in the file review to send excerpts from a test PDF.</p>
+      </section>
+    </div>
+    <section class="panel intake" aria-labelledby="input-title">
+      <div>
+        <h2 id="input-title">Process PDFs</h2>
+        <p>Choose non-company test PDFs, review the extracted items, and download one CSV per file for manual Polarion mapping.</p>
+        <button type="button" class="button primary" id="choose-files">Choose PDFs</button>
+        <button type="button" class="button" id="sample-pdf">Load sample PDF</button>
+        <input id="files" type="file" accept=".pdf,application/pdf" multiple aria-label="Select customer PDFs" hidden>
+      </div>
+      <div class="local-note">
+        <strong>Local rules · No API key</strong>
+        <p>PDF text extraction and rule-based drafts run in this browser. Review edits stay in this tab until you export.</p>
+      </div>
+    </section>
+    <p id="status" role="status" class="status">Ready to read PDFs.</p>
+    <div id="results" class="results" hidden>
+      <nav class="panel files" aria-label="Source documents"><h2>Documents</h2><div id="documents"></div></nav>
+      <section id="review" class="panel review" aria-label="Document review"></section>
+    </div>
+    <dialog id="source-preview" class="source-preview" aria-labelledby="source-preview-title">
+      <div class="review-top">
+        <h2 id="source-preview-title">Source PDF</h2>
+        <button type="button" class="button" id="close-source-preview">Close preview</button>
+      </div>
+      <iframe id="source-pdf-frame" title="Source PDF viewer"></iframe>
+    </dialog>
+  </div>
+</section>
+<section id="organizer" aria-labelledby="organizer-title" hidden>
+  <div class="function-demo inventory-demo">
+    <div class="function-head"><div><h2 id="organizer-title">How document organization works</h2><span>Target workflow · synthetic documents</span></div><button type="button" id="organizer-play">Play workflow</button></div>
+    <div class="function-controls"><div class="organizer-steps" aria-label="Document organization stages">
+      <button type="button" data-organizer-stage="0" aria-current="step"><span aria-hidden="true">1</span>SharePoint link</button>
+      <button type="button" data-organizer-stage="1"><span aria-hidden="true">2</span><span>Source Files<small>Automatic discovery</small></span></button>
+      <button type="button" data-organizer-stage="2"><span aria-hidden="true">3</span><span>AI Rules<small>Set once, applied automatically</small></span></button>
+      <button type="button" data-organizer-stage="3"><span aria-hidden="true">4</span><span>AI Content Analysis &amp; Assignment<small>Automatic after consent</small></span></button>
+      <button type="button" data-organizer-stage="4"><span aria-hidden="true">5</span><span>Import-ready table<small>Automatic output</small></span></button>
+    </div></div>
+    <div class="function-screen">
+      <div class="inventory-paste"><label for="organizer-link">SharePoint link<input id="organizer-link" type="text" placeholder="Paste a test-folder link" readonly></label></div>
+      <div class="inventory-scenes" id="organizer-scene"></div><p id="organizer-announcement" role="status" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+    </div>
+  </div>
+  <p class="workbench-notice" id="organizer-notice">Start the local website to edit and export a document inventory. <a href="http://127.0.0.1:8765/#step/organize">Open the local website</a></p>
+  <div id="organizer-live" hidden>
+    <div id="organizer-connections"></div>
+    <section class="panel organizer-panel">
+      <h2>Customer document inventory</h2>
+      <div class="organizer-settings">
+        <section>
+          <h3>Source File</h3>
+          <p>SharePoint listing provides filenames and links. Choose matching local test files to send their contents after consent.</p>
+          <p>Cloud analysis accepts PDF, DOCX, XLSX, PPTX and TIFF up to 8 MB each. A vision model reads scanned PDFs and converted TIFF pages. Convert Office diagrams to PDF for visual analysis.</p>
+          <button type="button" class="button primary" id="inventory-example">Load 12 sample documents</button>
+          <button type="button" class="button" data-file-picker="inventory-local">Choose local test files</button><input type="file" id="inventory-local" multiple hidden>
+        </section>
+        <section>
+          <h3>AI Rules</h3>
+          <p>First matching rule wins per field. Manual overrides take priority over rules and AI.</p>
+          <label>Scope guidance <textarea id="guidance-scope" rows="2" maxlength="400" placeholder="Example: Classify thermal limits under Thermal."></textarea></label>
+          <label>Priority guidance <textarea id="guidance-priority" rows="2" maxlength="400" placeholder="Example: Use High for shutdown conditions."></textarea></label>
+          <label>Reviewer guidance <textarea id="guidance-reviewer" rows="2" maxlength="400" placeholder="Example: Prefer the owner of the matching Scope."></textarea></label>
+          <div class="connection-fields">
+            <label>Match by<select id="rule-kind"><option value="title">Title keyword</option><option value="content">Content keyword</option><option value="type">File type / structure</option></select></label>
+            <label>Match value<input id="rule-match" maxlength="100" placeholder="Example: Logistic or TIFF"></label>
+            <label>Minimum content matches<input id="rule-minimum" type="number" min="1" max="100" value="1"></label>
+            <label>Rule Scope<input id="rule-scope"></label>
+            <label>Rule Priority<select id="rule-priority"><option value="">Keep suggestion</option><option>High</option><option>Medium</option><option>Low</option></select></label>
+          </div>
+          <button type="button" class="button" id="rule-add">Add rule</button>
+          <ol id="inventory-rules"></ol>
+        </section>
+        <section>
+          <h3>Reviewer Assignment</h3>
+          <p>Import Team Roles from XLSX or CSV with Scope and Reviewer columns, or enter an assignment.</p>
+          <div class="connection-fields"><label>Team Scope<input id="mapping-scope" maxlength="80"></label><label>Team Reviewer<input id="mapping-reviewer" maxlength="80"></label></div>
+          <button type="button" class="button" id="mapping-add">Save Scope reviewer</button>
+          <button type="button" class="button" data-file-picker="mapping-file">Import Team Role file</button><input id="mapping-file" type="file" accept=".xlsx,.csv" hidden>
+          <label>Scope to reviewer mapping<textarea id="mapping-text" rows="3" placeholder="Scope,Reviewer"></textarea></label>
+          <button type="button" class="button" id="mapping-apply">Apply team mapping</button>
+        </section>
+      </div>
+      <div class="connection-actions">
+        <label><input id="inventory-consent" type="checkbox"> I authorize sending these non-company documents, guidance and the test reviewer roster to OpenAI.</label>
+        <button type="button" class="button" id="inventory-ai" disabled>Analyze test documents</button>
+        <button type="button" class="button" id="inventory-export" disabled>Export document CSV</button>
+      </div>
+      <p id="inventory-status" role="status">Load sample documents or add your own test files.</p>
+      <div class="table-scroll"><table id="inventory-table" hidden>
+        <thead><tr><th>Title / filename</th><th>Original SharePoint link</th><th>Local extraction</th><th>AI suggestion</th><th>Scope override / result</th><th>Priority override / result</th><th>Reviewer override / result</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </section>
+  </div>
+</section>
+<section id="version-checker" aria-label="SharePoint version checker" hidden>
+  <div class="function-demo inventory-demo">
+    <div class="function-head"><div><h2>How version checking works</h2><span>Sample files · SharePoint workbook saves are simulated</span></div><button type="button" id="version-play">Play comparison</button></div>
+    <div class="function-controls"><div class="organizer-steps" aria-label="Version check stages">
+      <button type="button" data-version-stage="0"><span aria-hidden="true">1</span>Folder link</button>
+      <button type="button" data-version-stage="1"><span aria-hidden="true">2</span>First scan</button>
+      <button type="button" data-version-stage="2"><span aria-hidden="true">3</span>Save Excel list in SharePoint</button>
+      <button type="button" data-version-stage="3"><span aria-hidden="true">4</span>Second scan &amp; reopen</button>
+      <button type="button" data-version-stage="4"><span aria-hidden="true">5</span>Mark differences</button>
+      <button type="button" data-version-stage="5"><span aria-hidden="true">6</span>Save updated Excel</button>
+    </div></div>
+    <div class="function-screen version-demo-content">
+      <div class="inventory-paste version-source">
+        <label for="version-example-link">SharePoint folder link<input id="version-example-link" type="text" placeholder="Paste a test-folder link" readonly></label>
+        <small id="version-snapshot-label"></small>
+      </div>
+      <div id="version-scene" aria-live="polite"></div>
+    </div>
+  </div>
+  <p class="workbench-notice" id="version-notice">The sample comparison and Excel download work in this file. For a live SharePoint scan, start the local server. <a href="http://127.0.0.1:8765/#step/versions">Open the local website</a></p>
+  <div id="version-live" hidden>
+    <label class="confirm-line" id="version-write-option" hidden><input id="version-write" type="checkbox"> Save the Excel workbook in this SharePoint test folder. Enable before connecting Microsoft 365.</label>
+    <div id="version-connections"></div>
+    <section class="panel version-report">
+      <h2>Compare against a saved baseline</h2>
+      <p>Scan the same test folder twice to compare dated snapshots. Enable SharePoint saving to create and update one workbook in the folder. Browser snapshots and local downloads are also available.</p>
+      <div class="connection-actions">
+        <button type="button" class="button primary" id="version-scan-sample">Run sample scan</button>
+        <button type="button" class="button" id="version-sample">Load sample comparison</button>
+        <button type="button" class="button" data-file-picker="version-baseline">Load baseline snapshot</button><input type="file" id="version-baseline" accept=".json,application/json" hidden>
+        <button type="button" class="button" id="version-save" disabled>Save current snapshot</button>
+        <button type="button" class="button" id="version-export" disabled>Download Excel workbook</button>
+        <label><input id="version-changed" type="checkbox"> Show changed files only</label>
+      </div>
+      <p id="version-status" role="status">Load sample data or read a test SharePoint folder.</p>
+      <div class="table-scroll" id="version-results"></div>
+      <details class="raw"><summary id="version-history-label">Scan history</summary><div id="version-history" class="table-scroll"></div></details>
+    </section>
+  </div>
+</section>
+<section class="function-demo inventory-demo" id="review-workflow" aria-labelledby="review-workflow-title" hidden>
+  <div class="function-head"><div><h2 id="review-workflow-title">How it works</h2><span>Synthetic example · No external systems connected</span></div><button type="button" id="analysis-play" hidden>Play workflow</button></div>
+  <div class="function-controls"><div class="organizer-steps" id="review-workflow-steps" aria-label="Example stages"></div></div>
+  <div class="function-screen">
+    <div class="inventory-frame current" id="review-workflow-example" aria-live="polite"></div>
+  </div>
+</section>
+<div class="detail-body" id="detail-body">
+<dl class="facts" id="facts"></dl>
+<aside class="note" id="note" hidden><strong id="note-title"></strong><p id="note-copy"></p></aside>
+<nav class="nexts" id="nexts" aria-label="Related workflow steps"></nav>
+</div>
+<section class="demo" id="demo" aria-labelledby="demo-title" hidden>
+<h2 id="demo-title">Prototype demo · Simulated example</h2>
+<p>Device Behavior.pdf, p. 4 · “The device must log unexpected shutdowns.”</p>
+<div class="choices" role="group" aria-label="Review stage">
+<button type="button" aria-pressed="true" data-stage="0">AI suggestion</button>
+<button type="button" aria-pressed="false" data-stage="1">Team rule</button>
+<button type="button" aria-pressed="false" data-stage="2">Engineer confirmation</button>
+</div>
+<p class="readout" id="readout" aria-live="polite"></p>
+</section>
+</article>
+</main>
+<script>
+const nodes = {
+  traceability: {title:"Requirement Review and Traceability", purpose:"Support requirement review with earlier decisions and comments on similar customer requirements.", next:[]},
+  versions: {title:"Check SharePoint Versions", purpose:"Compare current SharePoint metadata with a known snapshot.", next:[]},
+  organize: {title:"Customer Requirements", short:"Organize customer documents", purpose:"Prepare a document-level inventory for manual Polarion import.", next:["import"]},
+  documents: {title:"Customer Documents", short:"PDF · Excel · ReqIF", icon:"▤", purpose:"Start the review with the document package received from the customer.", role:"Customer", input:"Customer requirements in PDF, Excel, or ReqIF", output:"Source package for import", next:["import"], note:["Work item mapping in this demo","Heading rows have no ID. For numbered entries, the source prefix supplies Classification and the suffix becomes the Customer Reference ID. The full source ID stays available for traceability. Where the source has no ID, a page-based ID is generated and the type remains Review needed."]},
+  import: {title:"Import", short:"Import Assistant", icon:"↓", purpose:"Bring the customer documents into the working review set.", role:"RM/RE", input:"Customer document package", output:"Imported documents ready for preparation", next:["prepare"], note:["Existing Polarion Assistant prototype","Imports a SharePoint Excel link list and uses locally synced source documents. The link list supplies titles, paths, and original links."]},
+  prepare: {title:"Prepare for Analysis", short:"RM/RE", icon:"☷", purpose:"Scan for similar past requirements and review AI suggestions.", next:[]},
+  review: {title:"Requirement Review", short:"Reviewers", icon:"✓", purpose:"Review individual requirements and flag points that need expert judgment or customer clarification.", role:"Reviewers", input:"Prepared requirements and any customer clarifications", output:"Review findings for the internal workshop", next:["workshop"], note:["Existing prototype · related capability","The example below illustrates document classification in the prototype. Engineers verify Scope and Priority before exporting for later Polarion import."]},
+  workshop: {title:"Internal Workshop / Expert Review", short:"RM/RE", icon:"◈", purpose:"Consolidate reviewer findings and identify which points need customer input.", role:"RM/RE and internal experts", input:"Requirement review findings", output:"Consolidated findings for approval or the compliance matrix", next:["approval","matrix"]},
+  approval: {title:"Stakeholder Review & Approval", short:"RM/RE", icon:"◎", purpose:"Present the consolidated findings for stakeholder review and approval.", role:"RM/RE coordinates with stakeholders", input:"Consolidated expert review findings", output:"Stakeholder decision for the analysis result", next:["result"]},
+  result: {title:"Analysis Result", short:"Accepted · Obsolete", icon:"≡", purpose:"Record the outcome of the review and approval.", role:"RM/RE", input:"Stakeholder review and approval decision", output:"Accepted or obsolete status", next:["release"]},
+  release: {title:"Document Release", short:"RM/RE", icon:"↗", purpose:"Release the reviewed document after the analysis outcome is recorded.", role:"RM/RE", input:"Reviewed document and recorded analysis result", output:"Released document", next:[]},
+  kickoff: {title:"Review Kickoff", short:"Meeting with all reviewers", icon:"◎", purpose:"Bring all reviewers together to start the review and align on the material to review.", role:"All reviewers participate", input:"Customer document package and review scope", output:"Review kickoff with the participating team", next:["review"]},
+  ai: {title:"AI Suggestions", short:"Preparation and requirement review", purpose:"Assist preparation and review with proposals that reviewers can verify and revise.", role:"RM/RE and reviewers verify suggestions", input:"Customer material and review context", output:"Suggestions for human review", next:["prepare","review"], note:["Target workflow","The existing prototype demonstrates document-level Scope and Priority suggestions. AI assistance for reviewing individual requirements is planned."]},
+  matrix: {title:"Compliance Matrix", short:"To customer", icon:"▦", purpose:"Share the consolidated review findings with the customer and make open points visible.", role:"Sent to the customer", input:"Findings from the internal expert review", output:"Compliance matrix for customer discussion", next:["clarify"], note:["7-day target","The process aims to deliver the first compliance matrix within seven days of receiving the customer document."]},
+  clarify: {title:"Clarification Meeting", short:"With customer · returns to Requirement Review", icon:"↶", purpose:"Discuss open points in the compliance matrix with the customer.", role:"Review team and customer", input:"Compliance matrix and open points", output:"Clarifications for another requirement review", next:["review"]},
+  "system-requirements": {title:"System Requirements", purpose:"Derive verifiable system requirements from reviewed customer requirements.", role:"Engineering team", input:"Reviewed customer requirements and clarifications", output:"System requirements linked to their source", next:["system-architecture"], note:["Planned assistant capability","The platform would propose drafts and flag assumptions or missing information for engineering review."]},
+  "system-architecture": {title:"System Architecture", purpose:"Use confirmed system requirements as input when preparing an architecture draft.", role:"Engineering team", input:"Confirmed system requirements", output:"Architecture draft tied to requirements", next:[], note:["Future extension","Architecture preparation is an extension of the platform concept. Simulation would additionally require component behavior, inputs, and acceptance criteria."]}
+};
+const workbenchTitles = Object.fromEntries([
+  ["organize", "open-document-organizer"],
+  ["documents", "open-requirement-import"],
+  ["versions", "open-version-checker"]
+].map(([id, button]) => [id, document.getElementById(button).closest("article").querySelector("h3").textContent]));
+const reviewExamples = {
+  prepare: [
+    ["Open work item", "Imported customer requirement", "Start with the customer’s original wording. Scope, Severity and Priority are still unassigned."],
+    ["Scan for similar requirements", "Similar requirement found in a past project", "The AI matches the alarm requirement to TH-052 and checks the related risk assessment and review notes."],
+    ["AI suggestions", "Suggested Polarion fields", "The AI uses the matching requirement, the risk assessment and the review schedule to suggest three values."],
+    ["Review suggestions", "Expert checks each AI suggestion", "The expert reviews the supporting source and ticks each suggested field. The 75 °C historical threshold stays visible beside the customer’s 80 °C requirement."]
+  ],
+  traceability: [
+    ["Current requirement", "Current customer requirement", "Start with the customer’s original wording and source document."],
+    ["Find similar requirements", "Earlier reviewed requirements", "Find similar customer requirements and show earlier decisions and comments from SharePoint, Windchill and Polarion."],
+    ["Expert review", "Review with historical context", "The expert compares the old and current requirement, reads prior decisions and comments, then records a new assessment."]
+  ]
+};
+const reviewWorkflow = document.getElementById("review-workflow");
+const reviewWorkflowSteps = document.getElementById("review-workflow-steps");
+const reviewWorkflowExample = document.getElementById("review-workflow-example");
+const analysisPlay = document.getElementById("analysis-play");
+let analysisTimer;
+let analysisReviewTimers = [];
+let traceReviewState = {decision:"", comment:""};
+function renderTraceStage(index, container, timers, isPlaying) {
+  const shell = document.createElement("section");
+  shell.className = "polarion-preview";
+  shell.setAttribute("aria-label", "Simulated Polarion requirement review with embedded assistant concept");
+  shell.innerHTML = `<div class="polarion-preview-bar"><img src="workbench/logos/polarion.png" alt=""><strong>Polarion</strong><span>Illustrative requirement review view</span></div>
+    <div class="polarion-preview-path">Customer Requirements › Work Items › CR-014 › Review</div>
+    <div class="polarion-preview-body"><div class="polarion-preview-nav">PROJECT<strong>Customer Requirements</strong><br>WORK ITEMS<strong>CR-014</strong><br>REVIEW<strong>Open</strong></div>
+      <div class="polarion-preview-content"><h4>CR-014 · Enclosure temperature alarm</h4><p>The controller shall record an alarm when the enclosure exceeds 80 °C.</p>
+        <div class="polarion-preview-meta"><div><strong>Type</strong>Stakeholder Description</div><div><strong>Review status</strong>In review</div><div><strong>Source</strong>Customer Thermal Safety.pdf</div><div><strong>Customer ID</strong>CR-014</div></div></div></div>
+    <section class="assistant-preview" aria-label="Requirement Assistant with AI plug-in concept"><div class="assistant-preview-bar"><strong>Polarion plug-in concept</strong><span aria-hidden="true">·</span><span class="brand-mark" aria-hidden="true">RA</span>Requirement Assistant with AI</div>
+      <div class="assistant-preview-body"><div class="trace-docs">
+      <article class="trace-doc"><small>Current customer document · PDF · page 4</small><strong>Customer Thermal Safety.pdf</strong><p>CR-014 · The controller shall record an alarm when the enclosure exceeds <mark>80 °C</mark>.</p><div class="trace-doc-foot">Customer requirement · CR-014</div></article>
+      <article class="trace-doc"><small>${index === 0 ? "Requirement extracted from this document" : "Previously reviewed requirement · Polarion"}</small><strong>${index === 0 ? "Enclosure temperature alarm" : "TH-052 · Thermal alarm"}</strong><p>${index === 0 ? "The customer asks for an alarm above 80 °C. This is the item to trace." : "The controller shall record an alarm above <mark>75 °C</mark>."}</p><div class="trace-doc-foot">${index === 0 ? "Source: Customer Thermal Safety.pdf · page 4" : "Historical reviewed record · TH-052"}</div></article>
+    </div></div></section>`;
+  container.append(shell);
+  const body = shell.querySelector(".assistant-preview-body");
+  if (index >= 1) {
+    const sources = document.createElement("div");
+    sources.className = "trace-source-list";
+    for (const [position, [name, detail, decision, comment]] of [
+      ["Polarion", "TH-052 · Reviewed thermal alarm", "OK", "Alarm test passed at 75 °C; approve this earlier requirement."],
+      ["Windchill", "Enclosure Risk Assessment.pdf", "Not OK", "Thermal mitigation evidence was missing; action remained open."],
+      ["SharePoint", "Thermal Review Minutes.docx", "OK with comment", "Recheck the threshold for the new product variant before release."]
+    ].entries()) {
+      const card = document.createElement("div");
+      card.className = "trace-source";
+      card.innerHTML = `<img src="workbench/logos/${name.toLowerCase()}.png" alt=""><strong>${name} reference</strong><small>${detail}</small><span class="trace-decision${decision === "Not OK" ? " not-ok" : ""}">Earlier review · ${decision}</span><small>Reviewer comment: “${comment}”</small>`;
+      const state = document.createElement("div");
+      state.className = "analysis-step-state";
+      const icon = document.createElement("span");
+      icon.className = "state-icon";
+      icon.setAttribute("aria-hidden", "true");
+      const caption = document.createElement("span");
+      const finish = () => { state.classList.add("done"); icon.textContent = "✓"; caption.textContent = "Historical review found"; };
+      state.append(icon, caption);
+      card.append(state);
+      sources.append(card);
+      if (index === 1 && isPlaying && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        caption.textContent = "Scanning…";
+        timers.push(setTimeout(finish, (position + 1) * 850));
+      } else finish();
+    }
+    body.append(sources);
+  }
+  if (index >= 2) {
+    const comparison = document.createElement("div");
+    comparison.className = "trace-compare";
+    comparison.innerHTML = `<div><strong>Similar topic</strong>Enclosure temperature alarm</div><div class="trace-difference"><strong>Difference to assess</strong>Current: 80 °C · Earlier: 75 °C</div><div><strong>Expert task</strong>Use earlier decisions and comments as context for the current review.</div>`;
+    body.append(comparison);
+  }
+  if (index === 2) {
+    const form = document.createElement("form");
+    form.className = "trace-review-form";
+    form.innerHTML = `<label>Current expert assessment<select required><option value="">Choose a result</option><option value="OK">OK</option><option value="Not OK">Not OK</option><option value="Needs clarification">Needs clarification</option></select></label><label>Current review comment<textarea required placeholder="Explain the decision using the earlier review and the new requirement."></textarea></label><button type="submit">Record review</button><output role="status">Synthetic example · no live system is updated</output>`;
+    const decision = form.querySelector("select");
+    const comment = form.querySelector("textarea");
+    const status = form.querySelector("output");
+    decision.value = traceReviewState.decision;
+    comment.value = traceReviewState.comment;
+    if (traceReviewState.decision) status.textContent = "Recorded in this local demo · " + traceReviewState.decision;
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      traceReviewState = {decision:decision.value, comment:comment.value.trim()};
+      status.textContent = "Recorded in this local demo · " + traceReviewState.decision;
+    });
+    body.append(form);
+    if (isPlaying && !matchMedia("(prefers-reduced-motion: reduce)").matches && !traceReviewState.decision) {
+      timers.push(setTimeout(() => {
+        decision.value = "Needs clarification";
+        comment.value = "Earlier Polarion review was OK at 75 °C. Verify the new 80 °C threshold before deciding.";
+        status.textContent = "Illustrative draft · expert must record the review";
+      }, 1200));
+    }
+  }
+}
+function renderReviewWorkflow(id) {
+  clearInterval(analysisTimer);
+  analysisTimer = undefined;
+  analysisReviewTimers.forEach(clearTimeout);
+  analysisReviewTimers = [];
+  const stages = reviewExamples[id];
+  reviewWorkflow.hidden = !stages;
+  reviewWorkflow.dataset.mode = id;
+  reviewWorkflowExample.classList.remove("analysis-motion");
+  analysisPlay.hidden = id !== "prepare" && id !== "traceability";
+  if (!stages) return;
+  let current = 0;
+  function pause() {
+    clearInterval(analysisTimer);
+    analysisTimer = undefined;
+    analysisReviewTimers.forEach(clearTimeout);
+    analysisReviewTimers = [];
+    analysisPlay.textContent = current === stages.length - 1 ? "Replay workflow" : "Play workflow";
+  }
+  const buttons = stages.map(([label], index) => {
+    const button = document.createElement("button");
+    const number = document.createElement("span");
+    button.type = "button";
+    number.textContent = index + 1;
+    number.setAttribute("aria-hidden", "true");
+    button.append(number, label);
+    button.addEventListener("click", () => { selectStage(index); pause(); });
+    return button;
+  });
+  function selectStage(index) {
+    analysisReviewTimers.forEach(clearTimeout);
+    analysisReviewTimers = [];
+    current = index;
+    buttons.forEach((button, i) => {
+      if (i === index) button.setAttribute("aria-current", "step");
+      else button.removeAttribute("aria-current");
+    });
+    const [, title, description] = stages[index];
+    const heading = document.createElement("h3");
+    const copy = document.createElement("p");
+    heading.textContent = title;
+    copy.textContent = description;
+    reviewWorkflowExample.replaceChildren(heading, copy);
+    if (id === "traceability") {
+      renderTraceStage(index, reviewWorkflowExample, analysisReviewTimers, analysisTimer !== undefined);
+      return;
+    }
+    if (id !== "prepare") return;
+    const visual = document.createElement("div");
+    visual.className = "analysis-visual";
+    const item = document.createElement("div");
+    item.className = "analysis-item";
+    const itemLabel = document.createElement("small");
+    itemLabel.textContent = "Current Polarion work item · CR-014";
+    const itemTitle = document.createElement("strong");
+    itemTitle.textContent = "Enclosure temperature alarm";
+    const requirement = document.createElement("p");
+    const threshold = document.createElement(index === 1 ? "mark" : "span");
+    threshold.textContent = "80 °C";
+    requirement.append("The controller shall record an alarm when the enclosure exceeds ", threshold, ".");
+    item.append(itemLabel, itemTitle, requirement);
+    const activity = document.createElement("div");
+    activity.className = "analysis-activity";
+    const transfer = document.createElement("strong");
+    transfer.className = "analysis-transfer";
+    transfer.textContent = [
+      "Customer PDF → Polarion work item",
+      "CR-014 ↔ TH-052 · Similar alarm requirement",
+      "AI suggestions → 3 Polarion fields",
+      "3 suggested values → Reviewer"
+    ][index];
+    const outcome = document.createElement("small");
+    outcome.textContent = ["Import complete", "Threshold difference · 75 °C previously, 80 °C now", "Draft values populated", "Simulated expert review · 0 of 3 checked"][index];
+    activity.append(transfer, outcome);
+    visual.append(item, activity);
+    {
+      const preview = document.createElement("section");
+      preview.className = "polarion-preview";
+      preview.setAttribute("aria-label", "Simulated Polarion work item interface");
+      const fieldValue = index < 2 ? "Unassigned" : index === 2 ? "AI suggested" : "Pending expert check";
+      preview.innerHTML = `<div class="polarion-preview-bar"><img src="workbench/logos/polarion.png" alt=""><strong>Polarion</strong><span>Illustrative work item view</span></div>
+        <div class="polarion-preview-path">Customer Requirements › Work Items › CR-014</div>
+        <div class="polarion-preview-body"><div class="polarion-preview-nav">PROJECT<strong>Customer Requirements</strong><br>WORK ITEMS<strong>CR-014</strong></div>
+        <div class="polarion-preview-content"><h4>CR-014 · Enclosure temperature alarm</h4>
+        <p>The controller shall record an alarm when the enclosure exceeds 80 °C.</p>
+        <div class="polarion-preview-meta">
+          <div><strong>Type</strong>Stakeholder Description</div>
+          <div><strong>Scope</strong>${fieldValue}</div>
+          <div><strong>Severity</strong>${fieldValue}</div>
+          <div><strong>Priority</strong>${fieldValue}</div>
+        </div></div></div>`;
+      reviewWorkflowExample.append(preview);
+    }
+    if (index === 0) return;
+    const assistant = document.createElement("section");
+    assistant.className = "assistant-preview";
+    assistant.setAttribute("aria-label", "Requirement Assistant with AI demonstration");
+    const assistantBar = document.createElement("div");
+    assistantBar.className = "assistant-preview-bar";
+    const mark = document.createElement("span");
+    mark.className = "brand-mark";
+    mark.setAttribute("aria-hidden", "true");
+    mark.textContent = "RA";
+    const plugInLabel = document.createElement("strong");
+    plugInLabel.textContent = "Polarion plug-in concept";
+    const separator = document.createElement("span");
+    separator.setAttribute("aria-hidden", "true");
+    separator.textContent = "·";
+    assistantBar.append(plugInLabel, separator, mark, "Requirement Assistant with AI");
+    const assistantBody = document.createElement("div");
+    assistantBody.className = "assistant-preview-body";
+    assistantBody.append(visual);
+    assistant.append(assistantBar, assistantBody);
+    reviewWorkflowExample.querySelector(".polarion-preview").append(assistant);
+    const staged = analysisTimer !== undefined && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function showProgress(card, label, position, pending) {
+      const state = document.createElement("div");
+      state.className = "analysis-step-state";
+      const icon = document.createElement("span");
+      icon.className = "state-icon";
+      icon.setAttribute("aria-hidden", "true");
+      const caption = document.createElement("span");
+      state.append(icon, caption);
+      card.append(state);
+      const complete = () => {
+        state.classList.add("done");
+        icon.textContent = "✓";
+        caption.textContent = label;
+      };
+      if (staged) {
+        caption.textContent = pending;
+        analysisReviewTimers.push(setTimeout(complete, (position + 1) * 850));
+      } else complete();
+    }
+    if (index === 1) {
+      const sources = document.createElement("div");
+      sources.className = "analysis-sources";
+      const sourceRecords = [
+        ["SharePoint", "Thermal Review Minutes.docx", "Validate alarm handling before the next test cycle."],
+        ["Windchill", "Enclosure Risk Assessment.pdf", "The assessment rates enclosure overheating as a major failure mode."],
+        ["Polarion", "TH-052 · Thermal Safety", "The controller shall record an alarm above ", "75 °C"]
+      ];
+      for (const [position, [name, file, evidence, highlight, handling]] of sourceRecords.entries()) {
+        const card = document.createElement("div");
+        const title = document.createElement("strong");
+        title.className = "source-brand";
+        const logo = document.createElement("img");
+        logo.src = "workbench/logos/" + name.toLowerCase() + ".png";
+        logo.alt = name === "Polarion" ? "" : name;
+        title.append(logo);
+        if (name === "Polarion") title.append("Polarion · previous project");
+        const documentName = document.createElement("small");
+        documentName.textContent = file;
+        const detail = document.createElement("p");
+        detail.className = "source-quote";
+        detail.textContent = evidence;
+        if (highlight) {
+          const previousThreshold = document.createElement("mark");
+          previousThreshold.textContent = highlight;
+          detail.append(previousThreshold, ".");
+        }
+        card.append(title, documentName, detail);
+        if (handling) {
+          const previousHandling = document.createElement("p");
+          previousHandling.className = "source-quote";
+          previousHandling.textContent = handling;
+          card.append(previousHandling);
+        }
+        showProgress(card, name === "Polarion" ? "Previous Polarion project scanned" : name + " scanned", position, "Scanning…");
+        sources.append(card);
+      }
+      assistantBody.append(sources);
+    } else {
+      const fields = document.createElement("dl");
+      fields.className = "analysis-fields";
+      const checks = [];
+      for (const [position, [label, value, source]] of [
+        ["Scope", "Thermal Safety", "Polarion · TH-052 covers the same thermal alarm."],
+        ["Severity", "Major", "Windchill · The assessment rates overheating as major."],
+        ["Priority", "High", "SharePoint · Validation is due before the next test cycle."]
+      ].entries()) {
+        const field = document.createElement("div");
+        const term = document.createElement("dt");
+        const suggestion = document.createElement("dd");
+        term.textContent = label;
+        suggestion.textContent = index >= 2 ? value : "Unassigned";
+        if (index >= 2) {
+          const evidence = document.createElement("small");
+          evidence.textContent = source;
+          suggestion.append(evidence);
+        }
+        field.append(term, suggestion);
+        if (index === 2) showProgress(field, value + " generated", position, "Generating…");
+        if (index === 3) {
+          const reviewLabel = document.createElement("label");
+          reviewLabel.className = "expert-check";
+          const check = document.createElement("input");
+          check.type = "checkbox";
+          check.setAttribute("aria-label", "Expert approves " + label + " suggestion");
+          reviewLabel.append(check, "Expert approves");
+          field.append(reviewLabel);
+          checks.push(check);
+        }
+        fields.append(field);
+      }
+      assistantBody.append(fields);
+      if (index === 3) {
+        const reviewState = document.createElement("p");
+        reviewState.className = "analysis-review-state";
+        const updateReview = () => {
+          const count = checks.filter(check => check.checked).length;
+          const polarionFields = reviewWorkflowExample.querySelectorAll(".polarion-preview-meta > div");
+          ["Thermal Safety", "Major", "High"].forEach((value, position) => {
+            polarionFields[position + 1].lastChild.textContent = checks[position].checked ? value : "Pending expert check";
+          });
+          outcome.textContent = "Simulated expert review · " + count + " of 3 checked";
+          reviewState.textContent = count === 3 ? "All three suggestions reviewed in this example" : count + " of 3 suggestions reviewed";
+          reviewState.classList.toggle("complete", count === 3);
+        };
+        checks.forEach(check => check.addEventListener("change", updateReview));
+        assistantBody.append(reviewState);
+        updateReview();
+        if (analysisTimer !== undefined && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          checks.forEach((check, position) => analysisReviewTimers.push(setTimeout(() => {
+            check.checked = true;
+            updateReview();
+          }, 850 * (position + 1))));
+        }
+      }
+    }
+  }
+  reviewWorkflowSteps.replaceChildren(...buttons);
+  selectStage(0);
+  pause();
+  analysisPlay.onclick = () => {
+    if (analysisTimer !== undefined) { pause(); return; }
+    selectStage(current === stages.length - 1 ? 0 : current);
+    reviewWorkflowExample.classList.add("analysis-motion");
+    analysisPlay.textContent = "Pause workflow";
+    analysisTimer = setInterval(() => {
+      selectStage(current + 1);
+      if (current === stages.length - 1) {
+        clearInterval(analysisTimer);
+        analysisTimer = undefined;
+        analysisPlay.textContent = "Replay workflow";
+      }
+    }, 4200);
+  };
+}
+const workbenchControls = {organize:"organizer-live", documents:"workbench-live", versions:"version-live"};
+for (const button of document.querySelectorAll("[data-file-picker]")) {
+  button.addEventListener("click", () => document.getElementById(button.dataset.filePicker).click());
+}
+const process = ["organize","import","prepare","kickoff","review","workshop","approval","result","release"];
+const home = document.getElementById("home");
+const detail = document.getElementById("detail");
+const heading = document.getElementById("detail-title");
+const demo = document.getElementById("demo");
+const note = document.getElementById("note");
+let currentStep;
+let workflowScroll = 0;
+let workflowTrigger;
+history.scrollRestoration = "manual";
+
+function openView(id, trigger) {
+  if (id === currentStep) return;
+  if (!currentStep) {
+    workflowTrigger = trigger;
+    workflowScroll = window.scrollY;
+  }
+  try {
+    history.pushState(null, "", id ? "#step/" + id : "#workflow");
+  } catch {
+    // Local viewers can restrict History API writes. Keep the view switch usable.
+  }
+  render(id, true);
+}
+function createStepButton(id, className, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = className + " view-control";
+  button.dataset.step = id;
+  button.textContent = label;
+  button.addEventListener("click", () => {
+    if (id === "import") openWorkbench(button);
+    else openView(id, button);
+  });
+  return button;
+}
+function createNode(id, style, stepNumber) {
+  const data = nodes[id];
+  const node = document.createElement("div");
+  node.className = "node " + style;
+  if ((stepNumber || data.icon) && !style.includes("compact")) {
+    const icon = document.createElement("span");
+    icon.className = "icon";
+    icon.setAttribute("aria-hidden", "true");
+    icon.textContent = stepNumber || data.icon;
+    node.append(icon);
+  }
+  const label = document.createElement("span");
+  label.className = "label";
+  label.textContent = data.title;
+  node.append(label);
+  if (data.short) {
+    const short = document.createElement("small");
+    short.textContent = data.short;
+    node.append(short);
+  }
+  return node;
+}
+for (const [index, id] of process.entries()) {
+  const item = document.createElement("li");
+  item.append(createNode(id, "", index + 1));
+  document.getElementById("process").append(item);
+}
+const clarification = createNode("clarify","clarify");
+const returnMarker = document.createElement("span");
+returnMarker.className = "return-marker";
+returnMarker.setAttribute("aria-hidden", "true");
+clarification.append(returnMarker);
+document.getElementById("feedback").append(createNode("matrix","matrix"), clarification);
+document.getElementById("outputs").append(createNode("system-requirements","compact"), createNode("system-architecture","compact"));
+
+const stages = [
+  "Suggested · Scope: System functionality · Priority: 50",
+  "Rule applied · Scope: Diagnostics · Priority: 70",
+  "Confirmed · Scope: Diagnostics · Priority: 50"
+];
+const buttons = document.querySelectorAll("[data-stage]");
+function setStage(index) {
+  document.getElementById("readout").textContent = stages[index];
+  buttons.forEach(button => button.setAttribute("aria-pressed", String(Number(button.dataset.stage) === index)));
+}
+buttons.forEach(button => button.addEventListener("click", () => setStage(Number(button.dataset.stage))));
+
+const functionDemo = document.getElementById("function-demo");
+const pdfWorkbench = document.getElementById("pdf-workbench");
+const organizer = document.getElementById("organizer");
+const versionChecker = document.getElementById("version-checker");
+const sharedConnections = document.querySelector(".connections");
+const organizerStages = [...organizer.querySelectorAll("[data-organizer-stage]")];
+const organizerScene = document.getElementById("organizer-scene");
+const organizerPlay = document.getElementById("organizer-play");
+const organizerFiles = [
+  ["Thermal Limits", "pdf", "Thermal", "High", "Alex", "Raise an alarm at 85 °C."],
+  ["Diagnostic Events", "xlsx", "Diagnostics", "High", "Sam", "Event | Unexpected shutdown\nAction | Record an event log"],
+  ["Operator Display", "docx", "Interface", "Medium", "Taylor", "Show a low-battery warning below 10%."],
+  ["Architecture Overview", "pptx", "System", "Medium", "Morgan", "System modules exchange diagnostic events."],
+  ["Connector Scan", "tiff", "Mechanical", "Medium", "Jordan", "Connector retaining clip dimensions."],
+  ["Cooling Validation", "pdf", "Thermal", "Medium", "Alex", "Record inlet temperature during validation."],
+  ["Service Logs", "xlsx", "Diagnostics", "Low", "Sam", "Service interval | Monthly\nRecord type | Event log"],
+  ["Acceptance Plan", "docx", "Validation", "High", "Casey", "Log acceptance criteria for each test."],
+  ["Workshop Slides", "pptx", "Software", "Low", "Riley", "Software shall report start-up state."],
+  ["Marked-up Drawing", "tiff", "Mechanical", "Medium", "Drew", "Maintain a 12 mm mounting clearance."]
+];
+const organizerFrames = [
+  ["SharePoint link", "Paste a test folder link to start automatic document discovery."],
+  ["Source Files", "Automatic · List the files and retain each original SharePoint link."],
+  ["AI Rules", "Set once, applied automatically before assignment."],
+  ["AI Content Analysis & Assignment", "Automatic after consent · Send documents and rules to AI. Convert TIFF pages to images for vision analysis.", ["Title", "Document content used", "Scope", "Priority", "Reviewer"],
+    organizerFiles.map(([title,extension,scope,priority,reviewer,excerpt]) => [title,
+      extension === "tiff" ? "Simulated OCR: " + excerpt : excerpt,
+      scope, priority, reviewer])],
+  ["Import-ready table", "Automatic · Build the output table. Export and Polarion import are user actions.", ["Title", "Original SharePoint link", "Scope", "Priority", "Reviewer"],
+    organizerFiles.map(([title,extension,scope,priority,reviewer]) =>
+      [title, "https://demo.sharepoint.example/Test/" + encodeURIComponent(title) + "." + extension, scope, priority, reviewer])]
+];
+const organizerPanels = organizerFrames.map(([title, description, headers, rows], stageIndex) => {
+  const panel = document.createElement("section");
+  panel.className = "inventory-frame";
+  const header = document.createElement("div");
+  header.className = "inventory-frame-header";
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+  const caption = document.createElement("p");
+  caption.textContent = description;
+  header.append(heading, caption);
+  panel.append(header);
+  if (stageIndex === 0) {
+    organizerScene.append(panel);
+    return panel;
+  }
+  if (stageIndex === 1) {
+    const list = document.createElement("ol");
+    list.className = "organizer-file-list";
+    list.setAttribute("aria-label", title);
+    organizerFiles.forEach(([file, extension], index) => {
+      const item = document.createElement("li");
+      item.style.setProperty("--order", index);
+      const fileHeader = document.createElement("div");
+      fileHeader.className = "organizer-file-header";
+      const format = document.createElement("span");
+      format.className = "organizer-file-format";
+      format.textContent = extension.toUpperCase();
+      const name = document.createElement("strong");
+      name.textContent = file + "." + extension;
+      fileHeader.append(format, name);
+      item.append(fileHeader);
+      list.append(item);
+    });
+    panel.append(list);
+    organizerScene.append(panel);
+    return panel;
+  }
+  if (stageIndex === 2) {
+    const cards = document.createElement("div");
+    cards.className = "organizer-rule-cards";
+    const sections = [
+      ["Source File", ["10 documents routed automatically", "PDF, Excel, Word, PowerPoint, TIFF", "Original filenames and links retained"]],
+      ["AI Rules", ["File type TIFF → Mechanical", "Title contains diagnostic → Diagnostics", "Logistic appears at least 3 times → Logistics"]],
+      ["Reviewer Assignment", ["System → Morgan", "Software → Riley", "Enter assignments or import a Team Role Excel file"]]
+    ];
+    for (const [label, examples] of sections) {
+      const card = document.createElement("article");
+      const name = document.createElement("strong");
+      name.textContent = label;
+      const list = document.createElement("ul");
+      for (const example of examples) {
+        const item = document.createElement("li");
+        item.textContent = example;
+        list.append(item);
+      }
+      card.append(name, list);
+      cards.append(card);
+    }
+    panel.append(cards);
+    organizerScene.append(panel);
+    return panel;
+  }
+  const surface = document.createElement("div");
+  surface.className = "inventory-preview";
+  const table = document.createElement("table");
+  table.setAttribute("aria-label", title);
+  const columns = table.createTHead().insertRow();
+  for (const headerText of headers) {
+    const column = document.createElement("th");
+    column.scope = "col";
+    column.textContent = headerText;
+    columns.append(column);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    values.forEach((value, index) => {
+      const cell = row.insertCell();
+      cell.textContent = value;
+      if (index === 0) cell.className = "current-value";
+      if (stageIndex === 3 && index === 1) cell.className = "organizer-evidence";
+    });
+  }
+  surface.append(table);
+  panel.append(surface);
+  organizerScene.append(panel);
+  return panel;
+});
+
+const organizerDuration = 3500;
+const organizerLink = document.getElementById("organizer-link");
+let organizerTimer;
+let organizerIndex = 0;
+let organizerRemaining = organizerDuration;
+let organizerDeadline;
+function pasteOrganizerLink() {
+  organizerLink.value = "https://demo.sharepoint.example/Test/Customer-Documents";
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    organizerLink.animate([{backgroundColor:"#dce7ff"}, {backgroundColor:"#f7f9fd"}], 650);
+  }
+}
+function showOrganizerFrame(index) {
+  organizerIndex = index;
+  organizerPanels.forEach((panel, i) => {
+    panel.classList.toggle("current", i === index);
+    panel.inert = i !== index;
+  });
+  organizerStages.forEach((stage, i) => {
+    if (i === index) stage.setAttribute("aria-current", "step");
+    else stage.removeAttribute("aria-current");
+  });
+  document.getElementById("organizer-announcement").textContent = organizerFrames[index][0];
+}
+function stopOrganizer() {
+  clearTimeout(organizerTimer);
+  organizerTimer = undefined;
+  organizerPlay.textContent = organizerIndex === organizerFrames.length - 1 ? "Replay workflow" : "Play workflow";
+}
+function scheduleOrganizer() {
+  organizerDeadline = performance.now() + organizerRemaining;
+  organizerPlay.textContent = "Pause workflow";
+  organizerTimer = setTimeout(() => {
+    showOrganizerFrame(organizerIndex + 1);
+    organizerRemaining = organizerDuration;
+    if (organizerIndex === organizerFrames.length - 1) stopOrganizer();
+    else scheduleOrganizer();
+  }, organizerRemaining);
+}
+organizerStages.forEach((stage, i) => stage.addEventListener("click", () => {
+  showOrganizerFrame(i);
+  if (!organizerLink.value || i === 0) pasteOrganizerLink();
+  stopOrganizer();
+  organizerRemaining = organizerDuration;
+}));
+organizerPlay.addEventListener("click", () => {
+  if (organizerTimer !== undefined) {
+    organizerRemaining = Math.max(0, organizerDeadline - performance.now());
+    stopOrganizer();
+  } else {
+    if (organizerIndex === organizerFrames.length - 1) {
+      showOrganizerFrame(0);
+      pasteOrganizerLink();
+    } else if (organizerIndex === 0 && !organizerLink.value) pasteOrganizerLink();
+    scheduleOrganizer();
+  }
+});
+showOrganizerFrame(0);
+
+const workbenchNotice = document.getElementById("workbench-notice");
+const workbenchInputHeading = document.getElementById("input-title");
+const workbenchButton = document.getElementById("jump-workbench");
+const functionScreen = functionDemo.querySelector(".function-screen");
+const functionCaption = document.getElementById("function-caption");
+const functionVisual = document.getElementById("function-visual");
+const sharepointLink = document.getElementById("sharepoint-example-link");
+const sharepointLinkStatus = document.getElementById("sharepoint-link-status");
+const sampleSharePointLink = "https://contoso.sharepoint.example/Customer-PDFs";
+const functionSteps = [...functionDemo.querySelectorAll("[data-function-step]")];
+const startSharePoint = document.getElementById("start-sharepoint");
+const functionPlayback = document.getElementById("function-playback");
+const pdfDocuments = [
+  {
+    file:"Thermal safety.pdf", layout:"portrait", layoutLabel:"Portrait", tint:"#e9effc", referencePosition:"top",
+    pages:[{heading:"Thermal safety", entries:[
+      {reference:"INFO-006", content:"Temperature is measured at the controller inlet."},
+      {reference:"PROJECT-007", content:"Raise an alarm at 85 °C."}
+    ]}]
+  },
+  {
+    file:"Operator display.pdf", layout:"landscape", layoutLabel:"Landscape", tint:"#e7f2eb", referencePosition:"bottom",
+    pages:[{heading:"Operator interface", entries:[
+      {reference:"FUNCTION-REQUIREMENT-004", content:"Show a low-battery warning below 10%."},
+      {reference:"NON-FUNCTIONAL-REQUIREMENT-005", content:"Refresh the warning within one second."}
+    ]}]
+  },
+  {
+    file:"Service policy.pdf", layout:"portrait brief", layoutLabel:"Two portrait pages", tint:"#f5eee2", referencePosition:"",
+    pages:[
+      {heading:"Service records", entries:[{content:"The service team reviews event logs monthly."}]},
+      {heading:"Record retention", entries:[{content:"Keep shutdown records available for 30 days."}]}
+    ]
+  }
+];
+const functionCopy = [
+  ["SharePoint source files", "The sample link resolves to three PDF files. Each file stays on its own track."],
+  ["AI extraction", "Separate the source ID into a classification prefix and a reference suffix. Generate page-based IDs for unnumbered entries."],
+  ["Structure for Semantha", "Place Classification on the left and the Customer Reference ID on the right of each content block."],
+  ["Siemens Polarion · Simulated import", "Each PDF keeps its own work items, classifications, and Customer Reference IDs, with original IDs available for traceability."]
+];
+
+function inferWorkItemType(reference) {
+  if (reference?.startsWith("INFO-")) return "Information";
+  if (/^(PROJECT|FUNCTION-REQUIREMENT|NON-FUNCTIONAL-REQUIREMENT)-/.test(reference ?? "")) return "Stakeholder Description";
+  return "Review needed";
+}
+
+function renderPdfTrack(pdf) {
+  const hasPageMarkers = pdf.pages.length > 1;
+  const items = pdf.pages.flatMap((page, index) => {
+    const pageLabel = hasPageMarkers ? "Customer PDF-page" + (index + 1) : "";
+    return [
+      {type:"Heading", reference:"", content:page.heading},
+      ...page.entries.map(entry => {
+        const sourceId = entry.reference ?? "";
+        const separator = sourceId.lastIndexOf("-");
+        return {
+          content:entry.content,
+          type:inferWorkItemType(sourceId),
+          classification:separator < 0 ? "" : sourceId.slice(0, separator),
+          reference:sourceId ? sourceId.slice(separator + 1) : pageLabel,
+          sourceId,
+          generated:!sourceId && Boolean(pageLabel)
+        };
+      })
+    ];
+  });
+  const pages = '<div class="' + (hasPageMarkers ? "pdf-spread" : "") + '">' +
+    pdf.pages.map(page => '<div class="pdf-page ' + pdf.layout + '"><h4>' + page.heading +
+      '</h4><div class="pdf-layout">' + page.entries.map(entry => {
+        const ref = entry.reference ? '<span class="pdf-ref">' + entry.reference + '</span>' : "";
+        return '<div class="pdf-stake">' + (pdf.referencePosition === "top" ? ref : "") + '<p>' +
+          entry.content + '</p>' + (pdf.referencePosition === "bottom" ? ref : "") + '</div>';
+      }).join("") + '</div></div>').join("") + '</div>';
+  const excerpts = [...items.slice(1), items[0]];
+  const chunks = excerpts.map((item, index) =>
+    '<div class="extract-chip" style="--tilt:' + [-2,1,-1,2][index] + 'deg">' +
+    '<small>' + (item.sourceId ? item.sourceId + ' → ' : '') + item.type + '</small>' +
+    (item.classification ? '<small>Classification: ' + item.classification + ' · Reference: ' + item.reference + '</small>' : '') + item.content +
+    (item.generated ? '<span class="page-stamp">Generated Customer Reference ID · ' + item.reference + '</span>' : '') + '</div>'
+  ).join("");
+  const particles = items.map((item, index) =>
+    '<div class="extract-particle" aria-hidden="true" style="--order:' + index + '">' +
+    item.content + '</div>'
+  ).join("");
+  const normalizedPage = '<div class="pdf-page normalized-page">' + items.map((item, index) => {
+    if (item.type === "Heading") return '<h4>' + item.content + '</h4>';
+    return '<div class="pdf-stake" style="--order:' + index + ';--offset:6px">' +
+      '<div class="item-corners"><span class="item-classification">' +
+      (item.generated ? 'Page reference' : item.classification) + '</span><span class="pdf-ref">' + item.reference +
+      (item.generated ? '<small class="generated-id">Generated from page</small>' : '') + '</span></div>' +
+      '<p>' + item.content + '</p></div>';
+  }).join("") + '</div>';
+  const rows = items.map(item => {
+    const heading = item.type === "Heading";
+    const trace = item.sourceId ? '<small class="source-id">Source ID: ' + item.sourceId + '</small>' : '';
+    const origin = item.generated ? '<small class="generated-id">Generated from page</small>' : trace;
+    return '<tr class="' + (heading ? 'heading-row' : 'item-row') + '"><td>' + item.type +
+      '</td><td>' + (item.generated ? 'Page reference' : item.classification ?? '') + '</td><td>' + item.reference + origin + '</td><td>' + item.content + '</td></tr>';
+  }).join("");
+  const destination = hasPageMarkers
+    ? '2 entries need type review'
+    : items.length + ' work items · Separate import preview';
+  return '<article class="doc-track" style="--tint:' + pdf.tint + '">' +
+    '<header class="doc-header"><span class="pdf-tag">PDF</span><strong>' + pdf.file + '</strong><small>' + pdf.layoutLabel + '</small></header>' +
+    '<div class="doc-body">' +
+    '<section data-panel="0"><h3>Source preview</h3>' + pages + '</section>' +
+    '<section data-panel="1"><h3>Extracted snippets</h3><div class="extract-path">' + chunks + particles +
+    '<div class="ai-target">AI · This PDF only</div></div></section>' +
+    '<section data-panel="2"><h3>Standardized preview</h3>' + normalizedPage + '</section>' +
+    '<section class="doc-output" data-panel="3"><table aria-label="Work items for ' + pdf.file + '">' +
+    '<thead><tr><th scope="col">Work Item Type</th><th scope="col">Classification / Extra Attribute</th><th scope="col">Customer Reference ID</th><th scope="col">Content</th></tr></thead><tbody>' + rows + '</tbody></table></section></div>' +
+    '<div class="doc-status"><span data-panel="0"><strong>SharePoint</strong> · Customer folder</span>' +
+    '<span data-panel="1"><strong>AI extraction</strong> · Independent file</span>' +
+    '<span data-panel="2"><strong>Structure for Semantha</strong> · One output for this PDF</span>' +
+    '<span data-panel="3"><strong>Siemens Polarion</strong> · ' + destination + '</span></div></article>';
+}
+
+functionCaption.innerHTML = functionCopy.map(([title, description], index) =>
+  '<p data-panel="' + index + '"><strong>' + title + '</strong> · ' + description + '</p>'
+).join("");
+functionVisual.innerHTML = '<div class="source-display"><p class="discovery-message" id="discovery-message"></p>' +
+  '<div class="doc-tracks" aria-label="Separate PDF processing tracks">' +
+  pdfDocuments.map(renderPdfTrack).join("") + '</div></div>';
+document.getElementById("source-file-list").replaceChildren(...pdfDocuments.map(pdf => {
+  const file = document.createElement("span");
+  file.textContent = pdf.file;
+  return file;
+}));
+const discoveryMessage = document.getElementById("discovery-message");
+const documentTracks = functionVisual.querySelector(".doc-tracks");
+let functionStage = 0;
+let discoveryStep = 0;
+let functionTimer;
+let functionDeadline;
+let remainingDelay;
+// Includes motion and a separate reading interval for each stage.
+const discoveryTime = [1400, 3200, 5500];
+const functionStageTime = [0, 5200, 5700];
+
+function showDiscovery(index) {
+  discoveryStep = index;
+  functionScreen.dataset.discovery = index;
+  documentTracks.inert = index < 2;
+  const activeStep = functionStage === 0 && index < 2 ? startSharePoint : functionSteps[functionStage];
+  for (const step of [startSharePoint, ...functionSteps]) {
+    if (step === activeStep) step.setAttribute("aria-current", "step");
+    else step.removeAttribute("aria-current");
+  }
+  const status = ["Example link", "Finding PDFs…", pdfDocuments.length + " PDFs found"][index];
+  sharepointLink.value = index === 0 ? "" : sampleSharePointLink;
+  sharepointLinkStatus.textContent = status;
+  discoveryMessage.textContent = index === 0
+    ? "Select SharePoint above to paste the example link. The demo will discover three PDFs and keep each document on its own track."
+    : "Finding PDFs in the sample customer folder…";
+  if (functionStage === 0) document.getElementById("function-announcement").textContent = status;
+}
+
+function showFunctionStage(index) {
+  functionStage = index;
+  showDiscovery(index === 0 ? 0 : 2);
+  functionScreen.dataset.phase = index;
+  functionPlayback.disabled = index === functionSteps.length - 1;
+  const [title, description] = functionCopy[index];
+  document.getElementById("function-announcement").textContent = title + ". " + description;
+}
+
+function stopFunctionDemo() {
+  clearTimeout(functionTimer);
+  functionTimer = undefined;
+  remainingDelay = undefined;
+  functionDemo.classList.remove("paused");
+  functionPlayback.textContent = "Play";
+}
+function queueFunctionStage() {
+  if (functionStage === functionSteps.length - 1) {
+    stopFunctionDemo();
+    return;
+  }
+  const stageDelay = functionStage === 0 ? discoveryTime[discoveryStep] : functionStageTime[functionStage];
+  const delay = remainingDelay ?? stageDelay;
+  remainingDelay = undefined;
+  functionDeadline = performance.now() + delay;
+  functionPlayback.textContent = "Pause";
+  functionTimer = setTimeout(() => {
+    functionTimer = undefined;
+    if (functionStage === 0 && discoveryStep < 2) {
+      showDiscovery(discoveryStep + 1);
+    } else {
+      showFunctionStage(functionStage + 1);
+    }
+    queueFunctionStage();
+  }, delay);
+}
+functionPlayback.addEventListener("click", () => {
+  if (functionTimer === undefined) {
+    functionDemo.classList.remove("paused");
+    queueFunctionStage();
+  } else {
+    remainingDelay = Math.max(0, functionDeadline - performance.now());
+    clearTimeout(functionTimer);
+    functionTimer = undefined;
+    functionDemo.classList.add("paused");
+    functionPlayback.textContent = "Play";
+  }
+});
+startSharePoint.addEventListener("click", () => {
+  stopFunctionDemo();
+  showFunctionStage(0);
+  queueFunctionStage();
+});
+functionSteps.forEach((button, index) => button.addEventListener("click", () => {
+  stopFunctionDemo();
+  showFunctionStage(index);
+  if (index === 0) showDiscovery(2);
+}));
+
+function render(id, moveFocus) {
+  const data = nodes[id];
+  if (id === currentStep) return;
+  stopFunctionDemo();
+  stopOrganizer();
+  organizer.hidden = id !== "organize";
+  versionChecker.hidden = id !== "versions";
+  if (versionChecker.hidden) document.dispatchEvent(new Event("version-view-closed"));
+  const connectionSlot = id === "versions" ? "version-connections" : id === "organize" ? "organizer-connections" : "workbench-live";
+  const destination = document.getElementById(connectionSlot);
+  if (sharedConnections.parentElement !== destination) {
+    destination.prepend(sharedConnections);
+    document.dispatchEvent(new Event("inventory-mode-changed"));
+  }
+  functionDemo.hidden = id !== "documents";
+  pdfWorkbench.hidden = functionDemo.hidden;
+  renderReviewWorkflow(id);
+  document.getElementById("detail-body").hidden = Object.hasOwn(workbenchControls, id) || !reviewWorkflow.hidden;
+  const preview = document.getElementById("source-preview");
+  if (pdfWorkbench.hidden && preview.open) preview.close();
+  if (!functionDemo.hidden) showFunctionStage(0);
+  currentStep = id;
+  home.hidden = Boolean(data);
+  detail.hidden = !data;
+  if (!data) {
+    document.title = "Customer Document Review Process | Requirement Assistant with AI";
+    if (moveFocus) {
+      const target = workflowTrigger ?? document.getElementById("home-title");
+      target.focus({preventScroll:true});
+      window.scrollTo(0, workflowScroll);
+    }
+  } else {
+    const title = workbenchTitles[id] ?? data.title;
+    document.title = title + " | Requirement Assistant with AI";
+    heading.textContent = title;
+    document.getElementById("summary").textContent = data.purpose;
+    const facts = document.getElementById("facts");
+    facts.replaceChildren();
+    for (const [label, value] of [["Role",data.role],["Input",data.input],["Output",data.output]]) {
+      const row = document.createElement("div");
+      const term = document.createElement("dt");
+      const entry = document.createElement("dd");
+      term.textContent = label;
+      entry.textContent = value;
+      row.append(term, entry);
+      facts.append(row);
+    }
+    note.hidden = !data.note;
+    if (data.note) {
+      document.getElementById("note-title").textContent = data.note[0];
+      document.getElementById("note-copy").textContent = data.note[1];
+    }
+    document.getElementById("nexts").replaceChildren(...data.next.map(next => createStepButton(next, "next", nodes[next].title + " →")));
+    demo.hidden = id !== "review";
+    if (!demo.hidden) setStage(0);
+    if (moveFocus) {
+      heading.focus({preventScroll:true});
+      window.scrollTo(0, 0);
+    }
+  }
+}
+function renderLocation(moveFocus) {
+  const id = location.hash.startsWith("#step/") ? location.hash.slice(6) : "";
+  render(Object.hasOwn(nodes, id) ? id : "", moveFocus);
+}
+document.querySelector(".back").addEventListener("click", () => openView(""));
+document.querySelector(".brand").addEventListener("click", () => openView(""));
+function openWorkbench(trigger) {
+  openView("documents", trigger);
+}
+const homeWorkbench = document.getElementById("home-workbench");
+workbenchButton.addEventListener("click", () => {
+  openView("");
+  homeWorkbench.focus({preventScroll:true});
+  homeWorkbench.scrollIntoView({block:"start"});
+});
+function openHomeTool(id, trigger) {
+  if (location.protocol === "file:") {
+    location.assign("http://127.0.0.1:8765/#step/" + id);
+    return;
+  }
+  if (id === "documents") openWorkbench(trigger);
+  else openView(id, trigger);
+}
+document.getElementById("open-document-organizer").addEventListener("click", event => openHomeTool("organize", event.currentTarget));
+document.getElementById("open-requirement-import").addEventListener("click", event => openHomeTool("documents", event.currentTarget));
+document.getElementById("open-version-checker").addEventListener("click", event => openHomeTool("versions", event.currentTarget));
+document.getElementById("open-analysis-preparation").addEventListener("click", event => openView("prepare", event.currentTarget));
+document.getElementById("open-traceability").addEventListener("click", event => openView("traceability", event.currentTarget));
+window.addEventListener("popstate", () => renderLocation(true));
+window.addEventListener("hashchange", () => renderLocation(true));
+renderLocation(false);
+
+if (location.protocol === "http:" && location.hostname === "127.0.0.1") {
+  const message = document.getElementById("workbench-message");
+  message.textContent = "Loading the local PDF workbench…";
+  const stylesheet = document.createElement("link");
+  stylesheet.rel = "stylesheet";
+  stylesheet.href = "/workbench.css";
+  const stylesReady = new Promise((resolve, reject) => {
+    stylesheet.addEventListener("load", resolve, {once:true});
+    stylesheet.addEventListener("error", reject, {once:true});
+  });
+  document.head.append(stylesheet);
+  Promise.all([stylesReady, import("/workbench.mjs")]).then(() => {
+    pdfWorkbench.setAttribute("aria-labelledby", workbenchInputHeading.id);
+    workbenchNotice.hidden = true;
+    document.getElementById("workbench-live").hidden = false;
+    document.getElementById("organizer-notice").hidden = true;
+    document.getElementById("organizer-live").hidden = false;
+    document.getElementById("version-notice").hidden = true;
+    document.getElementById("version-live").hidden = false;
+  }).catch(() => {
+    message.textContent = "The local PDF workbench could not load. Restart the Windows launcher and reload the page.";
+  });
+}
+</script>
+<link rel="stylesheet" href="workbench/workbench.css">
+<script defer src="workbench/vendor/jszip-classic.js"></script>
+<script defer src="workbench/version-xlsx.mjs"></script>
+<script defer src="workbench/version-checker.mjs"></script>
+</body>
+</html>
