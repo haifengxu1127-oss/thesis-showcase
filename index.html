@@ -1541,7 +1541,7 @@ if (location.protocol === "http:" || location.protocol === "https:") {
   });
   document.head.append(stylesheet);
   Promise.all([stylesReady, import(localServer ? "/workbench.mjs" : "./workbench/workbench.mjs")]).then(() => {
-    if (!localServer) sharedConnections.hidden = true;
+    sharedConnections.hidden = false;
     pdfWorkbench.setAttribute("aria-labelledby", workbenchInputHeading.id);
     workbenchNotice.hidden = true;
     document.getElementById("workbench-live").hidden = false;
