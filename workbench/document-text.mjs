@@ -1,5 +1,5 @@
 import JSZip from "./vendor/jszip.mjs";
-import { inspectPdf } from "./review.mjs";
+import { inspectPdf } from "./review.mjs?demo=2";
 
 const xmlLimit = 2 * 1024 * 1024;
 const textLimit = 12000;

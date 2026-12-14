@@ -1,4 +1,4 @@
-import { post } from "./connection-ui.mjs";
+import { post } from "./connection-ui.mjs?demo=2";
 import { readDocumentText, readTeamWorkbook } from "./document-text.mjs";
 
 const priorities = ["High", "Medium", "Low"];
